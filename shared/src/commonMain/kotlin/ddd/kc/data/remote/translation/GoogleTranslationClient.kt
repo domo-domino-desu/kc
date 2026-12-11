@@ -7,9 +7,9 @@ import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 internal class GoogleTranslationClient(
@@ -23,19 +23,18 @@ internal class GoogleTranslationClient(
           parameter("sl", mapSourceLanguage(request.sourceLanguageCode))
           parameter("tl", mapTargetLanguage(request.targetLanguageCode))
           parameter("dt", "t")
-          parameter("strip", "1")
-          parameter("nonced", "1")
+          parameter("dj", "1")
+          parameter("ie", "UTF-8")
           parameter("q", request.sourceText)
           accept(ContentType.Application.Json)
         }
     ensureTranslationSuccess(response.status.value, provider = "Google")
 
-    val root = json.parseToJsonElement(response.bodyAsText()).jsonArray
-    val chunks = root.getOrNull(0)?.jsonArray.orEmpty()
+    val root = json.parseToJsonElement(response.bodyAsText()).jsonObject
+    val chunks = root["sentences"]?.jsonArray.orEmpty()
     val translated =
         chunks
-            .mapNotNull { it as? JsonArray }
-            .mapNotNull { it.getOrNull(0)?.jsonPrimitive?.contentOrNull }
+            .mapNotNull { it.jsonObject["trans"]?.jsonPrimitive?.contentOrNull }
             .joinToString("")
             .trim()
 

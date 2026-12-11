@@ -98,7 +98,7 @@ class IndexTranslateTranslationClientTest {
         listOf(
             HttpStatusCode.BadGateway to "unavailable",
             HttpStatusCode.OK to "invalid JSON",
-            HttpStatusCode.OK to "[[]]",
+            HttpStatusCode.OK to """{"sentences":[]}""",
         )) {
       val requests = mutableListOf<HttpRequestData>()
       val client =
@@ -131,7 +131,10 @@ class IndexTranslateTranslationClientTest {
   @Test
   fun successfulGoogleDoesNotContactIndexTranslate() = runTest {
     val requests = mutableListOf<HttpRequestData>()
-    val client = mockClient(requests) { HttpStatusCode.OK to "[[[\"google result\",\"source\"]]]" }
+    val client =
+        mockClient(requests) {
+          HttpStatusCode.OK to """{"sentences":[{"trans":"google result"}]}"""
+        }
     assertEquals(
         "google result",
         TranslationDispatcher(client)
