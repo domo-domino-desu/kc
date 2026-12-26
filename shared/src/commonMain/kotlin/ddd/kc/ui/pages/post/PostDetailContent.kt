@@ -66,11 +66,11 @@ import ddd.kc.generated.symbols.icons.materialsymbols.icons.FavoriteW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.TagW400Outlined
 import ddd.kc.ui.app.i18n.localizedMessage
 import ddd.kc.ui.components.DetailAppBar
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.NetworkImage
-import ddd.kc.ui.components.SkeletonBlock
 import ddd.kc.ui.components.paging.ContentTranslationState
 import ddd.kc.utils.collapseConsecutiveBlankLines
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.display.SkeletonBlock
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.attachment_temporary_notice
 import kc.shared.generated.resources.comments_count

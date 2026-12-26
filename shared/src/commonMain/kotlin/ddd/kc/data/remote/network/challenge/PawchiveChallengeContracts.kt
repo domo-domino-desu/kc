@@ -1,5 +1,6 @@
 package ddd.kc.data.remote.network.challenge
 
+import ddd.platform.web.SessionWebViewPort
 import kotlinx.coroutines.flow.StateFlow
 
 data class PawchiveChallengeSignal(
@@ -22,18 +23,6 @@ interface PawchiveChallengeController {
   suspend fun confirmFromWebView(port: SessionWebViewPort): Boolean
 
   suspend fun cancel()
-}
-
-interface SessionWebViewPort {
-  val lastLoadedUrl: String?
-
-  fun loadUrl(url: String)
-
-  suspend fun captureCookieHeader(url: String): String
-
-  suspend fun injectCookieHeader(url: String, cookieHeader: String)
-
-  suspend fun readUserAgent(): String?
 }
 
 sealed interface PawchiveChallengeUiState {

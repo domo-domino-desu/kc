@@ -85,18 +85,14 @@ import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.components.AutoLoadEffect
 import ddd.kc.ui.components.CreatorBannerFallback
 import ddd.kc.ui.components.DetailAppBar
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.KcPullRefreshBox
-import ddd.kc.ui.components.ListLoadingSkeleton
 import ddd.kc.ui.components.NetworkImage
 import ddd.kc.ui.components.PageJumpFabMenu
 import ddd.kc.ui.components.PostCard
 import ddd.kc.ui.components.PostGridPagingActions
 import ddd.kc.ui.components.PostGridPagingControls
 import ddd.kc.ui.components.PostGridPagingState
-import ddd.kc.ui.components.ScrollableButtonGroup
 import ddd.kc.ui.components.TranslateIconButton
-import ddd.kc.ui.components.gridSkeletonItems
 import ddd.kc.ui.components.icons.rememberServiceIconDefinition
 import ddd.kc.ui.components.icons.serviceIconVector
 import ddd.kc.ui.components.loadingFooter
@@ -106,9 +102,13 @@ import ddd.kc.ui.components.paging.PagingEffect
 import ddd.kc.ui.components.paging.TranslationBlockState
 import ddd.kc.ui.components.paging.TranslationStatus
 import ddd.kc.ui.components.previousPageHeader
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.ui.pages.imageviewer.ImageViewerScreen
 import ddd.kc.utils.collapseConsecutiveBlankLines
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.button.ScrollableButtonGroup
+import ddd.ui.foundation.display.ListLoadingSkeleton
+import ddd.ui.foundation.display.gridSkeletonItems
+import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.add_favorite
 import kc.shared.generated.resources.community_creator_badge
@@ -236,7 +236,7 @@ internal fun CreatorDetailPage(
         )
         screenModel.onCommunityNavigationEffectHandled(creator, effect.transactionId)
       }
-      is PagingEffect.RebaseSelection,
+
       null -> Unit
     }
   }

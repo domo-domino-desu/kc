@@ -1,8 +1,8 @@
 package ddd.kc.data.remote.translation
 
-import ddd.kc.data.model.IndexTranslateModel
 import ddd.kc.data.model.OpenAiTranslationConfig
 import ddd.kc.data.model.TranslationProvider
+import ddd.translation.IndexTranslateModel
 
 data class TranslationBlock(val originalHtml: String, val sourceText: String)
 

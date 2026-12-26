@@ -8,11 +8,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import ddd.kc.data.local.security.SecretStore
 import ddd.kc.data.model.AiFilterMode
-import ddd.kc.data.model.IndexTranslateModel
 import ddd.kc.data.model.OpenAiTranslationConfig
 import ddd.kc.data.model.TranslationProvider
 import ddd.kc.data.model.TranslationSettings
 import ddd.kc.data.model.TranslationTargetLanguage
+import ddd.translation.IndexTranslateModel
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException

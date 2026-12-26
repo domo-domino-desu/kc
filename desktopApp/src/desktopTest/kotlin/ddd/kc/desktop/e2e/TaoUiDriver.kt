@@ -16,7 +16,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.AnnotatedString
-import ddd.kc.ui.components.UiTestState
+import ddd.ui.foundation.semantics.UiTestState
 import java.io.File
 import java.security.MessageDigest
 import kotlinx.coroutines.delay

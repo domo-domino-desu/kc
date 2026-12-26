@@ -1,12 +1,12 @@
 package ddd.kc.ui.theme
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import ddd.kc.data.local.settings.ThemeMode
+import ddd.ui.app.AppEnvironment
 
 @Composable
 fun KcTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
@@ -30,10 +30,8 @@ fun ProvideKcTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.DARK -> true
       }
 
-  MaterialTheme(
-      colorScheme = rememberPlatformColorScheme(forceDarkMode),
+  AppEnvironment(
+      forceDarkMode = forceDarkMode,
       content = content,
   )
 }
-
-@Composable internal expect fun rememberPlatformColorScheme(forceDarkMode: Boolean?): ColorScheme

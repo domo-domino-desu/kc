@@ -54,17 +54,14 @@ import ddd.kc.ui.app.i18n.localizedMessage
 import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.components.AiFilterPanel
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.PagedPostGrid
 import ddd.kc.ui.components.PostGridPagingActions
 import ddd.kc.ui.components.PostGridPagingState
 import ddd.kc.ui.components.SearchResultStatus
 import ddd.kc.ui.components.fullWidthItem
-import ddd.kc.ui.components.gridSkeletonItems
 import ddd.kc.ui.components.isAtTop
 import ddd.kc.ui.components.paging.ScrollPosition
 import ddd.kc.ui.components.shouldRefreshOnRepeatSelection
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.ui.pages.post.PostPagingContext
 import ddd.kc.ui.pages.post.PostRouteScreen
 import ddd.kc.ui.pages.recent.PopularDateBoundary
@@ -75,6 +72,9 @@ import ddd.kc.ui.pages.recent.PopularPostsState
 import ddd.kc.ui.pages.tags.TagsContent
 import ddd.kc.utils.logging.KcLog
 import ddd.kc.utils.logging.summarizePost
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.display.gridSkeletonItems
+import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.cancel
 import kc.shared.generated.resources.date_end

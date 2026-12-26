@@ -1,5 +1,7 @@
 package ddd.kc.data.model
 
+import ddd.translation.IndexTranslateModel
+
 enum class TranslationProvider(val persistedValue: String) {
   GOOGLE("google"),
   INDEX_TRANSLATE("index_translate"),

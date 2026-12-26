@@ -41,14 +41,9 @@ import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.components.AutoLoadEffect
 import ddd.kc.ui.components.CreatorSearchCard
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.PageJumpFabMenu
 import ddd.kc.ui.components.PagedPullRefreshBox
-import ddd.kc.ui.components.SkeletonBlock
 import ddd.kc.ui.components.aiFilterField
-import ddd.kc.ui.components.forms.FilterField
-import ddd.kc.ui.components.forms.FilterOption
-import ddd.kc.ui.components.forms.FilterPanel
 import ddd.kc.ui.components.icons.pawchiveServices
 import ddd.kc.ui.components.isAtTop
 import ddd.kc.ui.components.loadingFooter
@@ -56,8 +51,13 @@ import ddd.kc.ui.components.paging.PagingAnchor
 import ddd.kc.ui.components.paging.PagingEffect
 import ddd.kc.ui.components.previousPageHeader
 import ddd.kc.ui.components.shouldRefreshOnRepeatSelection
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.ui.pages.creator.CreatorRouteScreen
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.components.forms.FilterOption
+import ddd.ui.foundation.display.SkeletonBlock
+import ddd.ui.foundation.semantics.uiTestState
+import ddd.ui.patterns.filter.FilterField
+import ddd.ui.patterns.filter.FilterPanel
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.filter_all
 import kc.shared.generated.resources.filter_collapse
@@ -118,7 +118,7 @@ class CreatorsScreen : AppScreen {
           gridState.scrollToItem(effect.anchor.index + 2, effect.anchor.offset)
           screenModel.onNavigationEffectHandled(effect.transactionId)
         }
-        is PagingEffect.RebaseSelection,
+
         null -> Unit
       }
     }

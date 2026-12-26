@@ -52,13 +52,13 @@ import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.TagW400Outlined
 import ddd.kc.ui.app.i18n.localizedMessage
 import ddd.kc.ui.app.navigation.AppScreen
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.KcPullRefreshBox
-import ddd.kc.ui.components.SkeletonBlock
 import ddd.kc.ui.components.isAtTop
 import ddd.kc.ui.components.paging.ScrollPosition
 import ddd.kc.ui.components.rememberQuery
 import ddd.kc.ui.pages.tagposts.TagPostsScreen
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.display.SkeletonBlock
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.filter_tags_hint
 import kc.shared.generated.resources.tags

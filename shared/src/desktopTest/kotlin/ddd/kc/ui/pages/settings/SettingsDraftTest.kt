@@ -4,9 +4,9 @@ import ddd.kc.data.local.settings.AppLanguage
 import ddd.kc.data.local.settings.DownloadFileNameMode
 import ddd.kc.data.local.settings.DownloadSubfolderMode
 import ddd.kc.data.local.settings.ThemeMode
-import ddd.kc.data.model.IndexTranslateModel
 import ddd.kc.data.model.TranslationProvider
 import ddd.kc.data.model.TranslationTargetLanguage
+import ddd.translation.IndexTranslateModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

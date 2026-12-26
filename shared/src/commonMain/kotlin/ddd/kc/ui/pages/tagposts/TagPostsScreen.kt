@@ -23,7 +23,6 @@ import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.app.navigation.nextRouteInstanceKey
 import ddd.kc.ui.components.DetailAppBar
-import ddd.kc.ui.components.ErrorToastEffect
 import ddd.kc.ui.components.PagedPostGrid
 import ddd.kc.ui.components.PostGridPagingActions
 import ddd.kc.ui.components.PostGridPagingState
@@ -31,6 +30,7 @@ import ddd.kc.ui.pages.post.PostPagingContext
 import ddd.kc.ui.pages.post.PostRouteScreen
 import ddd.kc.utils.logging.KcLog
 import ddd.kc.utils.logging.summarizePost
+import ddd.ui.app.feedback.ErrorToastEffect
 import kotlinx.serialization.Serializable
 import org.koin.core.parameter.parametersOf
 

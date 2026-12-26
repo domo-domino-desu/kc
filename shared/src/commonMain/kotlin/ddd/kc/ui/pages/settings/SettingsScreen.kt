@@ -27,62 +27,40 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import ddd.kc.data.local.settings.AppSettings
 import ddd.kc.data.local.settings.DownloadFileNameMode
-import ddd.kc.data.model.IndexTranslateModel
+import ddd.kc.data.model.OpenAiTranslationConfig
 import ddd.kc.data.model.TranslationProvider
 import ddd.kc.data.model.TranslationTargetLanguage
 import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.ArrowBackW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.HomeW400Outlined
 import ddd.kc.ui.components.NavigationBackHandler
-import ddd.kc.ui.components.platform.rememberPlatformDirectoryPicker
-import ddd.kc.ui.pages.settings.components.SettingsDropdownField
-import ddd.kc.ui.pages.settings.components.SettingsGroup
-import ddd.kc.ui.pages.settings.components.SettingsInputRow
-import ddd.kc.ui.pages.settings.components.SettingsNavigationRow
-import ddd.kc.ui.pages.settings.components.SettingsStackedInputRow
-import ddd.kc.ui.pages.settings.components.SettingsSwitchRow
+import ddd.platform.file.rememberPlatformDirectoryPicker
+import ddd.translation.IndexTranslateModel
+import ddd.ui.components.settings.SettingsDropdownField
+import ddd.ui.components.settings.SettingsGroup
+import ddd.ui.components.settings.SettingsInputRow
+import ddd.ui.components.settings.SettingsStackedInputRow
+import ddd.ui.patterns.settings.AppearanceSection
+import ddd.ui.patterns.settings.Choice
+import ddd.ui.patterns.settings.DownloadSection
+import ddd.ui.patterns.settings.OpenAiSettings
+import ddd.ui.patterns.settings.TranslationSection
 import kc.shared.generated.resources.Res
-import kc.shared.generated.resources.api_key
-import kc.shared.generated.resources.app_language
-import kc.shared.generated.resources.app_language_desc
-import kc.shared.generated.resources.appearance
 import kc.shared.generated.resources.base_url
 import kc.shared.generated.resources.cancel
 import kc.shared.generated.resources.card_width
-import kc.shared.generated.resources.chunk_word_limit
 import kc.shared.generated.resources.close_without_saving
 import kc.shared.generated.resources.custom
-import kc.shared.generated.resources.download_allow_media_indexing
-import kc.shared.generated.resources.download_allow_media_indexing_desc
-import kc.shared.generated.resources.download_file_name_mode
-import kc.shared.generated.resources.download_file_name_mode_desc
 import kc.shared.generated.resources.download_file_name_template
 import kc.shared.generated.resources.download_file_name_template_desc
-import kc.shared.generated.resources.download_save_path
 import kc.shared.generated.resources.download_save_path_not_configured
-import kc.shared.generated.resources.download_settings
-import kc.shared.generated.resources.download_subfolder_mode
-import kc.shared.generated.resources.download_subfolder_mode_desc
-import kc.shared.generated.resources.enable_translation
-import kc.shared.generated.resources.enable_translation_desc
-import kc.shared.generated.resources.hide_api_key
-import kc.shared.generated.resources.index_translate_model
-import kc.shared.generated.resources.index_translate_model_desc
-import kc.shared.generated.resources.max_concurrency
 import kc.shared.generated.resources.model
-import kc.shared.generated.resources.openai_api_key_desc
-import kc.shared.generated.resources.openai_base_url_desc
-import kc.shared.generated.resources.openai_model_desc
-import kc.shared.generated.resources.openai_prompt_template_desc
 import kc.shared.generated.resources.pawchive_base_url
 import kc.shared.generated.resources.pawchive_base_url_desc
 import kc.shared.generated.resources.pawchive_settings
-import kc.shared.generated.resources.prompt_template
 import kc.shared.generated.resources.provider
 import kc.shared.generated.resources.reset
 import kc.shared.generated.resources.save
@@ -93,13 +71,6 @@ import kc.shared.generated.resources.settings_save_failed
 import kc.shared.generated.resources.settings_saved
 import kc.shared.generated.resources.settings_unsaved_changes_body
 import kc.shared.generated.resources.settings_unsaved_changes_title
-import kc.shared.generated.resources.show_api_key
-import kc.shared.generated.resources.theme_mode
-import kc.shared.generated.resources.theme_mode_desc
-import kc.shared.generated.resources.translation
-import kc.shared.generated.resources.translation_provider_desc
-import kc.shared.generated.resources.translation_target_language
-import kc.shared.generated.resources.translation_target_language_desc
 import org.jetbrains.compose.resources.stringResource
 
 private enum class PendingExitAction {
@@ -427,31 +398,22 @@ private fun AppearanceSettingsSection(
     draft: SettingsDraft,
     onDraftChange: (SettingsDraft) -> Unit,
 ) {
-  SettingsGroup(title = stringResource(Res.string.appearance), framed = false) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-      SettingsDropdownField(
-          label = stringResource(Res.string.theme_mode),
-          supportingText = stringResource(Res.string.theme_mode_desc),
-          selected = draft.themeMode,
-          options = AppSettings.supportedThemeModes,
-          optionLabel = { themeModeLabel(it) },
-          onSelect = { onDraftChange(draft.copy(themeMode = it)) },
-      )
-      SettingsDropdownField(
-          label = stringResource(Res.string.app_language),
-          supportingText = stringResource(Res.string.app_language_desc),
-          selected = draft.language,
-          options = AppSettings.supportedLanguages,
-          optionLabel = { languageLabel(it) },
-          onSelect = { onDraftChange(draft.copy(language = it)) },
-      )
-      SettingsInputRow(
-          value = draft.cardWidthInput,
-          onValueChange = { onDraftChange(draft.copy(cardWidthInput = it.filter(Char::isDigit))) },
-          label = stringResource(Res.string.card_width),
-          supportingText = "${AppSettings.CELL_MIN_WIDTH_MIN}-${AppSettings.CELL_MIN_WIDTH_MAX} dp",
-      )
-    }
+  AppearanceSection(
+      theme =
+          Choice(draft.themeMode, AppSettings.supportedThemeModes, { themeModeLabel(it) }) {
+            onDraftChange(draft.copy(themeMode = it))
+          },
+      language =
+          Choice(draft.language, AppSettings.supportedLanguages, { languageLabel(it) }) {
+            onDraftChange(draft.copy(language = it))
+          },
+  ) {
+    SettingsInputRow(
+        value = draft.cardWidthInput,
+        onValueChange = { onDraftChange(draft.copy(cardWidthInput = it.filter(Char::isDigit))) },
+        label = stringResource(Res.string.card_width),
+        supportingText = "${AppSettings.CELL_MIN_WIDTH_MIN}-${AppSettings.CELL_MIN_WIDTH_MAX} dp",
+    )
   }
 }
 
@@ -462,96 +424,56 @@ private fun TranslationSettingsSection(
     showApiKey: Boolean,
     onToggleShowApiKey: () -> Unit,
 ) {
-  SettingsGroup(title = stringResource(Res.string.translation), framed = false) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-      SettingsSwitchRow(
-          label = stringResource(Res.string.enable_translation),
-          supportingText = stringResource(Res.string.enable_translation_desc),
-          checked = draft.translationEnabled,
-          onCheckedChange = { onDraftChange(draft.copy(translationEnabled = it)) },
+  TranslationSection(
+      enabled = draft.translationEnabled,
+      onEnabledChange = { onDraftChange(draft.copy(translationEnabled = it)) },
+      provider =
+          Choice(
+              draft.translationProvider,
+              TranslationProvider.entries,
+              { translationProviderLabel(it) },
+          ) {
+            onDraftChange(draft.copy(translationProvider = it))
+          },
+      language =
+          Choice(
+              draft.translationTargetLanguage,
+              TranslationTargetLanguage.entries,
+              { translationTargetLanguageLabel(it) },
+          ) {
+            onDraftChange(draft.copy(translationTargetLanguage = it))
+          },
+      indexModel =
+          if (draft.translationProvider == TranslationProvider.INDEX_TRANSLATE)
+              Choice(draft.indexTranslateModel, IndexTranslateModel.entries, { it.label }) {
+                onDraftChange(draft.copy(indexTranslateModel = it))
+              }
+          else null,
+      chunkSize = draft.chunkWordLimitInput,
+      chunkRange =
+          AppSettings.TRANSLATION_CHUNK_WORD_LIMIT_MIN..AppSettings
+                  .TRANSLATION_CHUNK_WORD_LIMIT_MAX,
+      onChunkSize = { onDraftChange(draft.copy(chunkWordLimitInput = it)) },
+      concurrency = draft.maxConcurrencyInput,
+      concurrencyRange =
+          AppSettings.TRANSLATION_MAX_CONCURRENCY_MIN..AppSettings.TRANSLATION_MAX_CONCURRENCY_MAX,
+      onConcurrency = { onDraftChange(draft.copy(maxConcurrencyInput = it)) },
+  ) {
+    if (draft.translationProvider == TranslationProvider.OPENAI_COMPATIBLE) {
+      OpenAiSettings(
+          baseUrl = draft.openAiBaseUrl,
+          onBaseUrlChange = { onDraftChange(draft.copy(openAiBaseUrl = it)) },
+          defaultBaseUrl = OpenAiTranslationConfig.defaultBaseUrl,
+          apiKey = draft.openAiApiKey,
+          onApiKeyChange = { onDraftChange(draft.copy(openAiApiKey = it)) },
+          showApiKey = showApiKey,
+          onToggleShowApiKey = onToggleShowApiKey,
+          model = draft.openAiModel,
+          onModelChange = { onDraftChange(draft.copy(openAiModel = it)) },
+          promptTemplate = draft.openAiPromptTemplate,
+          onPromptTemplateChange = { onDraftChange(draft.copy(openAiPromptTemplate = it)) },
+          defaultPromptTemplate = OpenAiTranslationConfig.defaultPromptTemplate,
       )
-      if (draft.translationEnabled) {
-        SettingsDropdownField(
-            label = stringResource(Res.string.provider),
-            supportingText = stringResource(Res.string.translation_provider_desc),
-            selected = draft.translationProvider,
-            options = TranslationProvider.entries,
-            optionLabel = { translationProviderLabel(it) },
-            onSelect = { onDraftChange(draft.copy(translationProvider = it)) },
-        )
-        if (draft.translationProvider == TranslationProvider.INDEX_TRANSLATE) {
-          SettingsDropdownField(
-              label = stringResource(Res.string.index_translate_model),
-              supportingText = stringResource(Res.string.index_translate_model_desc),
-              selected = draft.indexTranslateModel,
-              options = IndexTranslateModel.entries,
-              optionLabel = { it.label },
-              onSelect = { onDraftChange(draft.copy(indexTranslateModel = it)) },
-          )
-        }
-
-        SettingsDropdownField(
-            label = stringResource(Res.string.translation_target_language),
-            supportingText = stringResource(Res.string.translation_target_language_desc),
-            selected = draft.translationTargetLanguage,
-            options = TranslationTargetLanguage.entries,
-            optionLabel = { translationTargetLanguageLabel(it) },
-            onSelect = { onDraftChange(draft.copy(translationTargetLanguage = it)) },
-        )
-        SettingsInputRow(
-            value = draft.chunkWordLimitInput,
-            onValueChange = {
-              onDraftChange(draft.copy(chunkWordLimitInput = it.filter(Char::isDigit)))
-            },
-            label = stringResource(Res.string.chunk_word_limit),
-            supportingText =
-                "${AppSettings.TRANSLATION_CHUNK_WORD_LIMIT_MIN}-${AppSettings.TRANSLATION_CHUNK_WORD_LIMIT_MAX}",
-        )
-        SettingsInputRow(
-            value = draft.maxConcurrencyInput,
-            onValueChange = {
-              onDraftChange(draft.copy(maxConcurrencyInput = it.filter(Char::isDigit)))
-            },
-            label = stringResource(Res.string.max_concurrency),
-            supportingText =
-                "${AppSettings.TRANSLATION_MAX_CONCURRENCY_MIN}-${AppSettings.TRANSLATION_MAX_CONCURRENCY_MAX}",
-        )
-        if (draft.translationProvider == TranslationProvider.OPENAI_COMPATIBLE) {
-          SettingsStackedInputRow(
-              value = draft.openAiBaseUrl,
-              onValueChange = { onDraftChange(draft.copy(openAiBaseUrl = it)) },
-              label = stringResource(Res.string.base_url),
-              supportingText = stringResource(Res.string.openai_base_url_desc),
-          )
-          SettingsStackedInputRow(
-              value = draft.openAiApiKey,
-              onValueChange = { onDraftChange(draft.copy(openAiApiKey = it)) },
-              label = stringResource(Res.string.api_key),
-              supportingText = stringResource(Res.string.openai_api_key_desc),
-              visualTransformation =
-                  if (showApiKey) VisualTransformation.None else PasswordVisualTransformation(),
-          )
-          TextButton(onClick = onToggleShowApiKey) {
-            Text(
-                stringResource(if (showApiKey) Res.string.hide_api_key else Res.string.show_api_key)
-            )
-          }
-          SettingsInputRow(
-              value = draft.openAiModel,
-              onValueChange = { onDraftChange(draft.copy(openAiModel = it)) },
-              label = stringResource(Res.string.model),
-              supportingText = stringResource(Res.string.openai_model_desc),
-          )
-          SettingsStackedInputRow(
-              value = draft.openAiPromptTemplate,
-              onValueChange = { onDraftChange(draft.copy(openAiPromptTemplate = it)) },
-              label = stringResource(Res.string.prompt_template),
-              supportingText = stringResource(Res.string.openai_prompt_template_desc),
-              singleLine = false,
-              minLines = 5,
-          )
-        }
-      }
     }
   }
 }
@@ -562,45 +484,38 @@ private fun DownloadSettingsSection(
     onDraftChange: (SettingsDraft) -> Unit,
     onChooseSavePath: () -> Unit,
 ) {
-  SettingsGroup(title = stringResource(Res.string.download_settings), framed = false) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp)) {
-      SettingsNavigationRow(
-          title = stringResource(Res.string.download_save_path),
-          subtitle =
-              draft.downloadSavePath.takeIf { it.isNotBlank() }
-                  ?: stringResource(Res.string.download_save_path_not_configured),
-          onClick = onChooseSavePath,
+  DownloadSection(
+      path =
+          draft.downloadSavePath.ifBlank {
+            stringResource(Res.string.download_save_path_not_configured)
+          },
+      choosePath = onChooseSavePath,
+      indexing = draft.downloadAllowMediaIndexing,
+      onIndexingChange = { onDraftChange(draft.copy(downloadAllowMediaIndexing = it)) },
+      folder =
+          Choice(
+              draft.downloadSubfolderMode,
+              AppSettings.supportedDownloadSubfolderModes,
+              { downloadSubfolderModeLabel(it) },
+          ) {
+            onDraftChange(draft.copy(downloadSubfolderMode = it))
+          },
+      fileName =
+          Choice(
+              draft.downloadFileNameMode,
+              AppSettings.supportedDownloadFileNameModes,
+              { downloadFileNameModeLabel(it) },
+          ) {
+            onDraftChange(draft.copy(downloadFileNameMode = it))
+          },
+  ) {
+    if (draft.downloadFileNameMode == DownloadFileNameMode.CUSTOM) {
+      SettingsInputRow(
+          value = draft.downloadCustomFileNameTemplate,
+          onValueChange = { onDraftChange(draft.copy(downloadCustomFileNameTemplate = it)) },
+          label = stringResource(Res.string.download_file_name_template),
+          supportingText = stringResource(Res.string.download_file_name_template_desc),
       )
-      SettingsSwitchRow(
-          label = stringResource(Res.string.download_allow_media_indexing),
-          supportingText = stringResource(Res.string.download_allow_media_indexing_desc),
-          checked = draft.downloadAllowMediaIndexing,
-          onCheckedChange = { onDraftChange(draft.copy(downloadAllowMediaIndexing = it)) },
-      )
-      SettingsDropdownField(
-          label = stringResource(Res.string.download_subfolder_mode),
-          supportingText = stringResource(Res.string.download_subfolder_mode_desc),
-          selected = draft.downloadSubfolderMode,
-          options = AppSettings.supportedDownloadSubfolderModes,
-          optionLabel = { downloadSubfolderModeLabel(it) },
-          onSelect = { onDraftChange(draft.copy(downloadSubfolderMode = it)) },
-      )
-      SettingsDropdownField(
-          label = stringResource(Res.string.download_file_name_mode),
-          supportingText = stringResource(Res.string.download_file_name_mode_desc),
-          selected = draft.downloadFileNameMode,
-          options = AppSettings.supportedDownloadFileNameModes,
-          optionLabel = { downloadFileNameModeLabel(it) },
-          onSelect = { onDraftChange(draft.copy(downloadFileNameMode = it)) },
-      )
-      if (draft.downloadFileNameMode == DownloadFileNameMode.CUSTOM) {
-        SettingsInputRow(
-            value = draft.downloadCustomFileNameTemplate,
-            onValueChange = { onDraftChange(draft.copy(downloadCustomFileNameTemplate = it)) },
-            label = stringResource(Res.string.download_file_name_template),
-            supportingText = stringResource(Res.string.download_file_name_template_desc),
-        )
-      }
     }
   }
 }

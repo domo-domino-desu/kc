@@ -38,3 +38,15 @@
 ## License
 
     Some files used in the tests do not belong to this project. All other parts of the project are released under the Unlicense.
+
+## Shared Kotlin sources
+
+Clone [ddd-kt](https://github.com/domo-domino-desu/ddd-kt) beside this repository, or use
+`-PdddKtPath=/path/to/ddd-kt`. For the same revision as GitHub Actions, run the following from the app repository with a clean library checkout.
+
+```fish
+git -C ../ddd-kt fetch origin
+git -C ../ddd-kt switch --detach (cat gradle/ddd-kt.commit)
+```
+
+Update `gradle/ddd-kt.commit` with the full published commit when changing the library.

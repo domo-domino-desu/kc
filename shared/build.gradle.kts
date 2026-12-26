@@ -65,6 +65,9 @@ kotlin {
       kotlin.srcDir(generatedAboutMetadataDir)
       kotlin.srcDir(generatedSymbolCraftDir)
       dependencies {
+        implementation("ddd.kt:platform")
+        implementation("ddd.kt:translation")
+        implementation("ddd.kt:ui")
         implementation(libs.aboutlibraries.compose.m3)
         implementation(libs.aboutlibraries.core)
         implementation(libs.coil.compose)
@@ -90,7 +93,6 @@ kotlin {
         implementation(libs.ktor.client.core)
         implementation(libs.ktor.content.negotiation)
         implementation(libs.ktor.serialization.json)
-        implementation(libs.materialyou)
         implementation(libs.room.runtime)
         implementation(libs.voyager.core)
         implementation(libs.voyager.koin)
@@ -113,7 +115,6 @@ kotlin {
       dependencies {
         implementation(libs.ktor.client.okhttp)
         implementation(libs.slf4j.simple)
-        implementation(libs.materialyou)
       }
     }
 
@@ -125,7 +126,6 @@ kotlin {
         implementation(libs.coil.gif)
         implementation(libs.documentfile)
         implementation(libs.ktor.client.okhttp)
-        implementation(libs.materialyou)
       }
     }
 

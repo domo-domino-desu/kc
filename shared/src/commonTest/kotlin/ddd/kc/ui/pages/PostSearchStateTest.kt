@@ -2,7 +2,7 @@ package ddd.kc.ui.pages
 
 import ddd.kc.ui.components.paging.OffsetPagingState
 import ddd.kc.ui.pages.works.PostSearchState
-import ddd.kc.ui.pages.works.appendSearchToken
+import ddd.ui.patterns.search.appendSearchToken
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

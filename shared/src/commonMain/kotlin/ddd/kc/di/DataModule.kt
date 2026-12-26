@@ -6,7 +6,6 @@ import ddd.kc.data.local.AppDatabaseBuilderFactory
 import ddd.kc.data.local.security.KSafeSecretStore
 import ddd.kc.data.local.security.SecretStore
 import ddd.kc.data.local.settings.AppSettings
-import ddd.kc.data.remote.media.ImageProgressTracker
 import ddd.kc.data.remote.media.createCachedImageHttpClient
 import ddd.kc.data.remote.network.KcSessionStore
 import ddd.kc.data.remote.network.PawchiveApi
@@ -23,6 +22,7 @@ import ddd.kc.data.remote.repository.PostRepository
 import ddd.kc.data.remote.repository.TagRepository
 import ddd.kc.data.remote.translation.TranslationDispatcher
 import ddd.kc.data.remote.translation.TranslationEngine
+import ddd.platform.media.ImageProgressTracker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.Json
 import org.koin.core.qualifier.named

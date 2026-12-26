@@ -34,12 +34,12 @@ import ddd.kc.data.model.key
 import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.app.navigation.nextRouteInstanceKey
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.ui.pages.post.PostPagingContext
 import ddd.kc.ui.pages.post.PostRouteScreen
 import ddd.kc.ui.pages.tagposts.TagPostsScreen
 import ddd.kc.utils.logging.KcLog
 import ddd.kc.utils.logging.summarizePost
+import ddd.ui.foundation.semantics.uiTestState
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf

@@ -2,6 +2,7 @@ package ddd.kc.data.remote.network.challenge
 
 import ddd.kc.data.remote.network.KcSessionStore
 import ddd.kc.fake.TestSecretStore
+import ddd.platform.web.SessionWebViewPort
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond

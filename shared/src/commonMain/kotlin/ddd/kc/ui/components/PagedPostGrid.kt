@@ -26,6 +26,8 @@ import ddd.kc.data.model.Post
 import ddd.kc.data.model.key
 import ddd.kc.ui.components.paging.PagingAnchor
 import ddd.kc.ui.components.paging.PagingEffect
+import ddd.ui.foundation.display.gridSkeletonItems
+import ddd.ui.foundation.semantics.uiTestState
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 data class PostGridPagingState(
@@ -159,7 +161,7 @@ fun BoxScope.PostGridPagingControls(
             effect.anchor.offset,
         )
       }
-      is PagingEffect.RebaseSelection,
+
       null -> Unit
     }
     state.navigationEffect?.let { actions.onNavigationEffectHandled(it.transactionId) }

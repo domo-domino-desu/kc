@@ -17,7 +17,12 @@ kotlin {
   jvm("desktop")
 
   sourceSets {
-    named("desktopTest") { dependencies { implementation(kotlin("test")) } }
+    named("desktopTest") {
+      dependencies {
+        implementation(kotlin("test"))
+        implementation("ddd.kt:ui")
+      }
+    }
     named("desktopMain") {
       dependencies {
         implementation(compose.desktop.currentOs)

@@ -4,10 +4,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import ddd.kc.data.model.AiFilterMode
-import ddd.kc.data.model.IndexTranslateModel
 import ddd.kc.data.model.TranslationProvider
 import ddd.kc.data.model.TranslationSettings
 import ddd.kc.fake.TestSecretStore
+import ddd.translation.IndexTranslateModel
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals

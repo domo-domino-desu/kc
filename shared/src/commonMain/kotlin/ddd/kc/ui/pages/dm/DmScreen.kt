@@ -51,8 +51,6 @@ import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.components.AutoLoadEffect
 import ddd.kc.ui.components.DmCard
-import ddd.kc.ui.components.ErrorToastEffect
-import ddd.kc.ui.components.ListLoadingSkeleton
 import ddd.kc.ui.components.PageJumpFabMenu
 import ddd.kc.ui.components.PagedPullRefreshBox
 import ddd.kc.ui.components.SearchResultStatus
@@ -65,10 +63,12 @@ import ddd.kc.ui.components.paging.TranslationBlockState
 import ddd.kc.ui.components.paging.TranslationStatus
 import ddd.kc.ui.components.previousPageHeader
 import ddd.kc.ui.components.shouldRefreshOnRepeatSelection
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.ui.pages.creator.CreatorRouteScreen
 import ddd.kc.ui.pages.recent.RecentDMsScreenModel
 import ddd.kc.utils.coroutines.resultOfSuspend
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.display.ListLoadingSkeleton
+import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.search_action
 import kc.shared.generated.resources.search_dms_hint
@@ -199,7 +199,7 @@ class DmScreen : AppScreen {
             searchModel.onNavigationEffectHandled(effect.transactionId)
           }
         }
-        is PagingEffect.RebaseSelection,
+
         null -> Unit
       }
     }

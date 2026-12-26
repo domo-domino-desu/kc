@@ -6,6 +6,7 @@ import ddd.kc.data.remote.network.challenge.PawchiveCfSession
 import ddd.kc.data.remote.network.challenge.PawchiveCfSessionStore
 import ddd.kc.data.remote.network.challenge.PawchiveChallengeResolver
 import ddd.kc.fake.TestSecretStore
+import ddd.platform.media.ImageProgressTracker
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData

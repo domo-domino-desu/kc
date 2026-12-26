@@ -1,49 +1,31 @@
 package ddd.kc.data.remote.translation
 
-import ddd.kc.data.model.TranslationProvider
+import ddd.translation.KtorTranslationPort
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.CancellationException
 
-/** Routes a translation request to the configured provider's client. */
+/** Keep the application's persisted defaults and prompt independent of the wire protocol. */
 class TranslationDispatcher(client: HttpClient) {
-  private val googleClient = GoogleTranslationClient(client)
-  private val microsoftClient = MicrosoftTranslationClient(client)
-  private val openAiClient = OpenAiCompatibleTranslationClient(client)
-  private val indexTranslateClient = IndexTranslateTranslationClient(client)
+  private val port = KtorTranslationPort(client)
 
-  suspend fun translate(request: TranslationRequest): String {
-    val normalized = request.normalized()
-    return when (normalized.provider) {
-      TranslationProvider.GOOGLE ->
-          try {
-            googleClient.translate(normalized)
-          } catch (cancelled: CancellationException) {
-            throw cancelled
-          } catch (_: Exception) {
-            indexTranslateClient.translate(
-                normalized.copy(provider = TranslationProvider.INDEX_TRANSLATE)
-            )
-          }
-      TranslationProvider.INDEX_TRANSLATE -> indexTranslateClient.translate(normalized)
-      TranslationProvider.MICROSOFT -> microsoftClient.translate(normalized)
-      TranslationProvider.OPENAI_COMPATIBLE -> openAiClient.translate(normalized)
-    }
-  }
-}
-
-internal interface TranslationProviderClient {
-  suspend fun translate(request: TranslationRequest): String
-}
-
-internal fun ensureTranslationSuccess(statusCode: Int, provider: String) {
-  if (statusCode in 200..299) return
-  throw TranslationProviderException(provider = provider, statusCode = statusCode)
-}
-
-internal class TranslationProviderException(provider: String, val statusCode: Int) :
-    IllegalStateException("$provider translation failed: status=$statusCode")
-
-internal fun ensureTranslatedNonBlank(provider: String, translated: String): String {
-  if (translated.isBlank()) throw IllegalStateException("$provider translation result is blank")
-  return translated
+  suspend fun translate(request: TranslationRequest): String =
+      port.translate(
+          ddd.translation.TranslationRequest(
+              provider = ddd.translation.TranslationProvider.valueOf(request.provider.name),
+              sourceText = request.sourceText,
+              sourceLanguageCode = request.sourceLanguageCode,
+              targetLanguageCode = request.targetLanguageCode,
+              indexTranslateModel = request.indexTranslateModel,
+              openAiConfig =
+                  request.openAiConfig?.let {
+                    ddd.translation.OpenAiTranslationConfig(
+                        it.baseUrl,
+                        it.apiKey,
+                        it.model,
+                        it.promptTemplate.ifBlank {
+                          ddd.kc.data.model.OpenAiTranslationConfig.defaultPromptTemplate
+                        },
+                    )
+                  },
+          )
+      )
 }

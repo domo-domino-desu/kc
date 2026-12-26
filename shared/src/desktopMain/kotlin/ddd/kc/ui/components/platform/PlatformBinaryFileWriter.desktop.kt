@@ -2,6 +2,7 @@ package ddd.kc.ui.components.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import ddd.platform.file.hasSafeRelativePath
 import java.io.File
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files

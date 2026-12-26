@@ -40,12 +40,12 @@ import com.github.panpf.zoomimage.rememberCoilZoomState
 import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.CloseW400Outlined
 import ddd.kc.ui.app.navigation.ImageViewerItem
-import ddd.kc.ui.components.CenterCircularWavyImageLoadingProgress
-import ddd.kc.ui.components.ImageLoadLifecycleState
 import ddd.kc.ui.components.NetworkImage
-import ddd.kc.ui.components.rememberImageLoadProgressState
-import ddd.kc.ui.components.uiTestState
 import ddd.kc.utils.logging.KcLog
+import ddd.ui.components.media.CenterCircularWavyImageLoadingProgress
+import ddd.ui.components.media.ImageLoadLifecycleState
+import ddd.ui.components.media.rememberImageLoadProgressState
+import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.close
 import org.jetbrains.compose.resources.stringResource

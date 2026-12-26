@@ -15,6 +15,8 @@ import ddd.kc.data.remote.network.challenge.PawchiveChallengeSignal
 import ddd.kc.data.remote.network.challenge.PawchiveOriginPolicy
 import ddd.kc.di.KOIN_QUALIFIER_CACHED_IMAGE_CLIENT
 import ddd.kc.utils.logging.KcLog
+import ddd.platform.media.ImageProgressTracker
+import ddd.platform.media.normalizeProgressKey
 import io.ktor.client.HttpClient
 import io.ktor.client.call.HttpClientCall
 import io.ktor.client.call.body

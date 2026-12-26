@@ -34,13 +34,13 @@ import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.app.navigation.nextRouteInstanceKey
 import ddd.kc.ui.components.BackAppBar
 import ddd.kc.ui.components.CreatorSearchCard
-import ddd.kc.ui.components.ErrorToastEffect
-import ddd.kc.ui.components.GridLoadingSkeleton
 import ddd.kc.ui.components.KcPullRefreshBox
-import ddd.kc.ui.components.ListLoadingSkeleton
 import ddd.kc.ui.components.PostCard
 import ddd.kc.ui.pages.creator.CreatorRouteScreen
 import ddd.kc.ui.pages.post.PostRouteScreen
+import ddd.ui.app.feedback.ErrorToastEffect
+import ddd.ui.foundation.display.GridLoadingSkeleton
+import ddd.ui.foundation.display.ListLoadingSkeleton
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.favorites
 import kc.shared.generated.resources.favorites_tab_creators

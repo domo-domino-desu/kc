@@ -27,6 +27,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import ddd.ui.components.forms.FilterOption
+import ddd.ui.patterns.filter.FilterDropdownField
+import ddd.ui.patterns.filter.FilterField
+import ddd.ui.patterns.filter.FilterInputField
+import ddd.ui.patterns.filter.FilterPanel
+import ddd.ui.patterns.filter.FilterPanelContent
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO

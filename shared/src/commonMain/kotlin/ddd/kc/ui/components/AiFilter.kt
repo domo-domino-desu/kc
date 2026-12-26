@@ -6,9 +6,9 @@ import ddd.kc.data.model.AiFilterMode
 import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.ExpandLessW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.FilterAltW400Outlined
-import ddd.kc.ui.components.forms.FilterField
-import ddd.kc.ui.components.forms.FilterOption
-import ddd.kc.ui.components.forms.FilterPanel
+import ddd.ui.components.forms.FilterOption
+import ddd.ui.patterns.filter.FilterField
+import ddd.ui.patterns.filter.FilterPanel
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.ai_filter_label
 import kc.shared.generated.resources.filter_collapse
