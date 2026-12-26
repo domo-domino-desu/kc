@@ -237,7 +237,9 @@ private suspend fun postRoundtrip(ui: TaoUiDriver) {
 
 private suspend fun discoverCommunity(ui: TaoUiDriver) {
   ui.click("nav-creators")
-  System.getProperty("e2e.communityCreatorName")?.takeIf(String::isNotBlank)?.let {
+  // Start with the public creator used by the community parser test. Enter an empty
+  // override to discover candidates from the current rankings instead.
+  System.getProperty("e2e.communityCreatorName", "Cailin020").takeIf(String::isNotBlank)?.let {
     ui.type("creator-search-input", it)
     val query = it
     ui.until("community-creator-filtered") {
