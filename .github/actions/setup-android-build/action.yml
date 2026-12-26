@@ -4,26 +4,6 @@ description: Install Java, Gradle, and the Android SDK for Android release build
 runs:
   using: composite
   steps:
-    - name: Read pinned ddd-kt revision
-      id: library
-      shell: bash
-      run: |
-        revision="$(cat gradle/ddd-kt.commit)"
-        [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-        echo "sha=$revision" >> "$GITHUB_OUTPUT"
-
-    - name: Check out shared Kotlin libraries
-      uses: actions/checkout@v7
-      with:
-        repository: domo-domino-desu/ddd-kt
-        ref: ${{ steps.library.outputs.sha }}
-        path: .dependencies/ddd-kt
-        persist-credentials: false
-
-    - name: Configure Gradle composite build
-      shell: bash
-      run: echo "ORG_GRADLE_PROJECT_dddKtPath=$GITHUB_WORKSPACE/.dependencies/ddd-kt" >> "$GITHUB_ENV"
-
     - name: Set up Java 21
       uses: actions/setup-java@v5
       with:
