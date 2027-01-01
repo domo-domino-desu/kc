@@ -49,6 +49,20 @@ jobs:
       - name: Build Android release artifacts
         run: ./gradlew --stacktrace :androidApp:assembleRelease :androidApp:bundleRelease
 
+      - name: Verify packaged Compose UI strings
+        shell: bash
+        run: |
+          set -euo pipefail
+          for archive in androidApp/build/outputs/{apk/release/*.apk,bundle/release/*.aab}; do
+            prefix=""
+            if [[ "$archive" == *.aab ]]; then prefix="base/"; fi
+            for locale in values values-zh-rCN; do
+              path="${prefix}assets/composeResources/ddd.ui.resources/$locale/strings.commonMain.cvr"
+              unzip -p "$archive" "$path" > "$RUNNER_TEMP/ui-strings.cvr"
+              test -s "$RUNNER_TEMP/ui-strings.cvr"
+            done
+          done
+
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
