@@ -280,4 +280,9 @@
   <string name="link_missing">未找到匹配的作者或帖子，可能尚未导入 Pawchive。</string>
   <string name="link_failed">暂时无法查询此链接，请稍后重试。</string>
   <string name="link_browser">在浏览器中打开</string>
+  <string name="video_playback_failed">视频播放失败</string>
+  <string name="video_replay">重播</string>
+  <string name="video_loop">循环播放</string>
+  <string name="video_mute">静音</string>
+  <string name="video_unmute">取消静音</string>
 </resources>

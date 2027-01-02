@@ -34,6 +34,7 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
+import io.ktor.util.AttributeKey
 import io.ktor.utils.io.readAvailable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -43,6 +44,7 @@ import org.koin.core.context.GlobalContext
 import org.koin.core.qualifier.named
 
 private val log = KcLog.withTag("CachedImage")
+private val StreamDownloadAttributeKey = AttributeKey<Boolean>("kc.stream_download")
 
 suspend fun HttpClient.downloadMedia(url: String): ByteArray {
   val response = get(url)
@@ -55,18 +57,19 @@ suspend fun HttpClient.downloadMedia(url: String): ByteArray {
 
 /** Streams through a bounded buffer; the caller owns the destination and rollback. */
 suspend fun HttpClient.downloadMediaTo(url: String, write: (ByteArray, Int) -> Unit) {
-  prepareGet(url).execute { response ->
-    if (response.status == HttpStatusCode.Unauthorized) throw AuthRequiredException()
-    if (!response.status.isSuccess())
-        throw PawchiveApiException(response.status.value, "HTTP ${response.status.value}")
-    val channel = response.bodyAsChannel()
-    val buffer = ByteArray(64 * 1024)
-    while (true) {
-      val count = channel.readAvailable(buffer)
-      if (count < 0) break
-      if (count > 0) write(buffer, count)
-    }
-  }
+  prepareGet(url) { attributes.put(StreamDownloadAttributeKey, true) }
+      .execute { response ->
+        if (response.status == HttpStatusCode.Unauthorized) throw AuthRequiredException()
+        if (!response.status.isSuccess())
+            throw PawchiveApiException(response.status.value, "HTTP ${response.status.value}")
+        val channel = response.bodyAsChannel()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+          val count = channel.readAvailable(buffer)
+          if (count < 0) break
+          if (count > 0) write(buffer, count)
+        }
+      }
 }
 
 fun createCachedImageHttpClient(
@@ -145,10 +148,13 @@ private fun HttpClient.installCachedImageInterceptors(
   plugin(HttpSend).intercept { request ->
     val progressKey = normalizeProgressKey(request.url.toString())
     if (progressKey.isBlank()) return@intercept execute(request)
-    deduplicator.awaitOrExecute("${request.method.value} $progressKey") {
-      progressTracker.markRequestStarted(progressKey)
-      request.onDownload { bytesRead, totalBytes ->
-        progressTracker.updateDownloadProgress(progressKey, bytesRead, totalBytes ?: -1L)
+    val isStreamDownload = request.attributes.getOrNull(StreamDownloadAttributeKey) == true
+    val runRequest: suspend () -> HttpClientCall = {
+      if (!isStreamDownload) {
+        progressTracker.markRequestStarted(progressKey)
+        request.onDownload { bytesRead, totalBytes ->
+          progressTracker.updateDownloadProgress(progressKey, bytesRead, totalBytes ?: -1L)
+        }
       }
       try {
         suspend fun executeAttempt(challengeRetryCount: Int): HttpClientCall {
@@ -176,7 +182,13 @@ private fun HttpClient.installCachedImageInterceptors(
                   .startsWith(PawchiveOriginPolicy.fileOrigin(siteOrigin).orEmpty() + "/") ||
                   (request.url.parameters["e"] != null && request.url.parameters["s"] != null)
           val call =
-              if (isOriginalFile) {
+              if (isStreamDownload) {
+                if (isOriginalFile) {
+                  originalFiles.execute { execute(request) }
+                } else {
+                  execute(request)
+                }
+              } else if (isOriginalFile) {
                 originalFiles.execute { execute(request).save() }
               } else {
                 execute(request).save()
@@ -190,9 +202,10 @@ private fun HttpClient.installCachedImageInterceptors(
           val status = call.response.status.value
           val contentType = call.response.headers[HttpHeaders.ContentType].orEmpty().lowercase()
           if (status in setOf(403, 429, 503) && contentType.contains("html")) {
-            val body = call.response.body<ByteArray>().decodeToString()
+            val savedCall = if (isStreamDownload) call.save() else call
+            val body = savedCall.response.body<ByteArray>().decodeToString()
             val challenge =
-                PawchiveChallengeClassifier.classify(status, call.response.headers, body)
+                PawchiveChallengeClassifier.classify(status, savedCall.response.headers, body)
             if (challenge != null) {
               if (challengeRetryCount >= 1) {
                 throw PawchiveCfChallengeException(challenge.cfRay)
@@ -208,6 +221,7 @@ private fun HttpClient.installCachedImageInterceptors(
               if (!resolved) throw PawchiveChallengeCancelledException()
               return executeAttempt(challengeRetryCount + 1)
             }
+            return savedCall
           }
           return call
         }
@@ -226,6 +240,11 @@ private fun HttpClient.installCachedImageInterceptors(
         }
         throw error
       }
+    }
+    if (isStreamDownload) {
+      runRequest()
+    } else {
+      deduplicator.awaitOrExecute("${request.method.value} $progressKey", runRequest)
     }
   }
   return this
@@ -261,14 +280,13 @@ private class InFlightImageRequestDeduplicator {
           return it.await()
         }
     val owner = CompletableDeferred<HttpClientCall>()
-    val racing =
-        mutex.withLock {
-          callsByKey[deduplicationKey]
-              ?: run {
-                callsByKey[deduplicationKey] = owner
-                null
-              }
-        }
+    val racing = mutex.withLock {
+      callsByKey[deduplicationKey]
+          ?: run {
+            callsByKey[deduplicationKey] = owner
+            null
+          }
+    }
     if (racing != null) return racing.await()
     return try {
       executeRequest().also(owner::complete)

@@ -37,6 +37,7 @@ import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.ArrowBackW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.HomeW400Outlined
 import ddd.kc.ui.components.NavigationBackHandler
+import ddd.platform.file.formatDownloadSavePath
 import ddd.platform.file.rememberPlatformDirectoryPicker
 import ddd.translation.IndexTranslateModel
 import ddd.ui.components.settings.SettingsDropdownField
@@ -56,7 +57,6 @@ import kc.shared.generated.resources.close_without_saving
 import kc.shared.generated.resources.custom
 import kc.shared.generated.resources.download_file_name_template
 import kc.shared.generated.resources.download_file_name_template_desc
-import kc.shared.generated.resources.download_save_path_not_configured
 import kc.shared.generated.resources.model
 import kc.shared.generated.resources.pawchive_base_url
 import kc.shared.generated.resources.pawchive_base_url_desc
@@ -485,11 +485,14 @@ private fun DownloadSettingsSection(
     onChooseSavePath: () -> Unit,
 ) {
   DownloadSection(
-      path =
-          draft.downloadSavePath.ifBlank {
-            stringResource(Res.string.download_save_path_not_configured)
-          },
+      path = formatDownloadSavePath(draft.downloadSavePath, "KC"),
       choosePath = onChooseSavePath,
+      onResetPath =
+          if (draft.downloadSavePath.isNotBlank()) {
+            { onDraftChange(draft.copy(downloadSavePath = "")) }
+          } else {
+            null
+          },
       indexing = draft.downloadAllowMediaIndexing,
       onIndexingChange = { onDraftChange(draft.copy(downloadAllowMediaIndexing = it)) },
       folder =

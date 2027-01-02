@@ -268,23 +268,32 @@ internal fun PostFileStatus(file: PostFile, modifier: Modifier = Modifier) {
 internal fun PostAttachmentVideo(
     file: PostFile,
     url: String?,
+    thumbnailUrl: String? = null,
     isDownloading: Boolean,
     onDownload: () -> Unit,
     modifier: Modifier,
     shape: RoundedCornerShape,
     border: BorderStroke,
+    onRefreshUrl: (suspend () -> String?)? = null,
 ) {
+  var aspectRatio by remember(url) { mutableStateOf(16f / 9f) }
   Surface(shape = shape, border = border, modifier = modifier.fillMaxWidth()) {
     Column {
       Box(
           modifier =
               Modifier.fillMaxWidth()
-                  .aspectRatio(16f / 9f)
+                  .aspectRatio(aspectRatio)
                   .background(androidx.compose.ui.graphics.Color.Black),
           contentAlignment = Alignment.Center,
       ) {
         if (!url.isNullOrBlank()) {
-          PlatformVideoPlayer(url = url, modifier = Modifier.fillMaxSize())
+          PlatformVideoPlayer(
+              url = url,
+              modifier = Modifier.fillMaxSize(),
+              thumbnailUrl = thumbnailUrl,
+              onAspectRatioKnown = { ratio -> aspectRatio = ratio.coerceIn(0.65f, 2.2f) },
+              onRefreshUrl = onRefreshUrl,
+          )
         } else {
           Text(
               text = stringResource(Res.string.attachment_unavailable),

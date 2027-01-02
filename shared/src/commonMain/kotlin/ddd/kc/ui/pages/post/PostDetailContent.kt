@@ -105,6 +105,7 @@ internal fun PostDetailPage(
     onImageClick: (Int) -> Unit,
     isAttachmentDownloading: (PostFile) -> Boolean,
     onAttachmentDownload: (PostFile) -> Unit,
+    onRefreshVideoUrl: suspend (PostFile) -> String? = { null },
 ) {
   val cardBorder = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f))
   val cardShape = RoundedCornerShape(14.dp)
@@ -447,11 +448,13 @@ internal fun PostDetailPage(
         PostAttachmentVideo(
             file = file,
             url = file.fullUrl(cdnUrl),
+            thumbnailUrl = file.thumbnailUrl(cdnUrl),
             isDownloading = isAttachmentDownloading(file),
             onDownload = { onAttachmentDownload(file) },
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
             shape = cardShape,
             border = cardBorder,
+            onRefreshUrl = { onRefreshVideoUrl(file) },
         )
       }
 

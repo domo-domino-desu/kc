@@ -35,12 +35,14 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import ddd.kc.data.local.ActivityHistoryRepository
 import ddd.kc.data.model.Post
 import ddd.kc.data.model.PostKey
+import ddd.kc.data.model.allFiles
 import ddd.kc.data.model.canLoadFullImage
 import ddd.kc.data.model.creatorId
 import ddd.kc.data.model.creatorKey
 import ddd.kc.data.model.downloadUrl
 import ddd.kc.data.model.fullUrl
 import ddd.kc.data.model.imageFiles
+import ddd.kc.data.model.isTemporary
 import ddd.kc.data.model.key
 import ddd.kc.data.model.thumbnailUrl
 import ddd.kc.ui.app.LocalAppSettings
@@ -48,23 +50,21 @@ import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.app.navigation.nextRouteInstanceKey
 import ddd.kc.ui.components.paging.ContentTranslationState
-import ddd.kc.ui.components.platform.PlatformBinaryFileDestination
-import ddd.kc.ui.components.platform.PlatformBinaryFileWriteRequest
-import ddd.kc.ui.components.platform.PlatformBinaryFileWriteResult
 import ddd.kc.ui.components.platform.buildPostDownloadTarget
-import ddd.kc.ui.components.platform.rememberPlatformBinaryFileWriter
 import ddd.kc.ui.pages.creator.CreatorRouteScreen
 import ddd.kc.ui.pages.imageviewer.ImageViewerScreen
 import ddd.kc.ui.pages.tagposts.TagPostsScreen
 import ddd.kc.utils.logging.KcLog
 import ddd.kc.utils.logging.summarizePost
 import ddd.kc.utils.logging.summarizePostFiles
+import ddd.platform.file.PlatformDownloadWriteRequest
+import ddd.platform.file.PlatformDownloadWriteResult
+import ddd.platform.file.rememberPlatformDownloadWriter
 import ddd.ui.app.feedback.LocalShowToast
 import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.attachment_unavailable
 import kc.shared.generated.resources.download_failed
-import kc.shared.generated.resources.download_save_path_required
 import kc.shared.generated.resources.download_saved
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -185,9 +185,8 @@ private constructor(
       val baseUrl = appSettings.baseUrl()
       val downloadSavePath by
           appSettings.downloadSavePathFlow().collectAsState(appSettings.downloadSavePath())
-      val writeBinaryFile = rememberPlatformBinaryFileWriter()
+      val writeDownload = rememberPlatformDownloadWriter()
       val showToast = LocalShowToast.current
-      val savePathRequiredMessage = stringResource(Res.string.download_save_path_required)
       val downloadSavedMessage = stringResource(Res.string.download_saved)
       val downloadFailedMessage = stringResource(Res.string.download_failed)
       val scope = rememberCoroutineScope()
@@ -263,13 +262,12 @@ private constructor(
                 try {
                   val mediaPost = screenModel.freshMediaPost(post)
                   val images = mediaPost.imageFiles()
-                  val viewableImages =
-                      images.mapNotNull { file ->
-                        if (!file.canLoadFullImage()) return@mapNotNull null
-                        file.fullUrl(cdnUrl)?.let { fullUrl ->
-                          fullUrl to file.thumbnailUrl(cdnUrl).orEmpty()
-                        }
-                      }
+                  val viewableImages = images.mapNotNull { file ->
+                    if (!file.canLoadFullImage()) return@mapNotNull null
+                    file.fullUrl(cdnUrl)?.let { fullUrl ->
+                      fullUrl to file.thumbnailUrl(cdnUrl).orEmpty()
+                    }
+                  }
                   val urls = viewableImages.map { it.first }
                   val thumbs = viewableImages.map { it.second }
                   val startIndex =
@@ -303,6 +301,13 @@ private constructor(
             isAttachmentDownloading = { file ->
               downloadingUrls["${post.key}:${file.path}:${file.name}"] == true
             },
+            onRefreshVideoUrl = { file ->
+              val fresh = screenModel.freshMediaPost(post, forceRefresh = file.isTemporary())
+              fresh
+                  .allFiles()
+                  .firstOrNull { it.path == file.path && it.name == file.name }
+                  ?.fullUrl(cdnUrl)
+            },
             onAttachmentDownload = download@{ file ->
                   val url = file.downloadUrl(cdnUrl)
                   if (url == null) {
@@ -310,10 +315,6 @@ private constructor(
                     return@download
                   }
                   val savePath = downloadSavePath.trim()
-                  if (savePath.isBlank()) {
-                    showToast(savePathRequiredMessage)
-                    return@download
-                  }
                   val downloadKey = "${post.key}:${file.path}:${file.name}"
                   if (downloadingUrls[downloadKey] == true) return@download
                   scope.launch {
@@ -322,33 +323,35 @@ private constructor(
                       val downloadTarget = buildPostDownloadTarget(appSettings, post, file)
                       when (
                           val result =
-                              writeBinaryFile(
-                                  PlatformBinaryFileWriteRequest(
-                                      destination =
-                                          PlatformBinaryFileDestination.Directory(
-                                              path = savePath,
-                                              relativeDirectories =
-                                                  downloadTarget.relativeDirectories,
-                                              allowMediaIndexing =
-                                                  appSettings.downloadAllowMediaIndexing(),
-                                          ),
+                              writeDownload(
+                                  PlatformDownloadWriteRequest(
+                                      configuredDirectoryPath = savePath,
+                                      defaultFolderName = "KC",
+                                      relativeDirectories = downloadTarget.relativeDirectories,
                                       fileName = downloadTarget.fileName,
+                                      mimeType = downloadTarget.fileName.guessMimeType(),
+                                      allowMediaIndexing = appSettings.downloadAllowMediaIndexing(),
                                       transfer = { write ->
                                         screenModel.downloadAttachment(post, file, cdnUrl, write)
                                       },
-                                      mimeType = downloadTarget.fileName.guessMimeType(),
                                   )
                               )
                       ) {
-                        is PlatformBinaryFileWriteResult.Saved ->
+                        is PlatformDownloadWriteResult.Saved ->
                             showToast(downloadSavedMessage.format(result.savedPath))
-                        is PlatformBinaryFileWriteResult.Failure ->
+                        is PlatformDownloadWriteResult.Failure ->
                             showToast(downloadFailedMessage.format(result.message))
                       }
                     } catch (error: Throwable) {
                       if (error is CancellationException) throw error
-                      log.e { "下载附件 -> 失败(type=${error::class.simpleName})" }
-                      showToast(downloadFailedMessage.format(error::class.simpleName ?: "I/O"))
+                      log.e(error) { "下载附件 -> 失败(type=${error::class.simpleName})" }
+                      showToast(
+                          downloadFailedMessage.format(
+                              error.message?.takeIf { it.isNotBlank() }
+                                  ?: error::class.simpleName
+                                  ?: "I/O"
+                          )
+                      )
                     } finally {
                       downloadingUrls.remove(downloadKey)
                     }

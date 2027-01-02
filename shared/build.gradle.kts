@@ -218,6 +218,7 @@ symbolCraft {
       "date_range",
       "schedule",
       "download",
+      "error",
       "expand_more",
       "expand_less",
       "explore",
@@ -245,6 +246,8 @@ symbolCraft {
       "pause",
       "play_arrow",
       "refresh",
+      "repeat",
+      "replay",
       "replay_10",
       "replay_30",
       "receipt_long",
@@ -255,6 +258,8 @@ symbolCraft {
       "tag",
       "translate",
       "vertical_align_top",
+      "volume_off",
+      "volume_up",
       "comment",
   ) {
     style(
