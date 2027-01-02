@@ -45,6 +45,7 @@ import org.koin.core.qualifier.named
 
 private val log = KcLog.withTag("CachedImage")
 private val StreamDownloadAttributeKey = AttributeKey<Boolean>("kc.stream_download")
+internal const val KC_MEDIA_USER_AGENT = "KC/1.1.1 (+https://github.com/domo-domino-desu/kc)"
 
 suspend fun HttpClient.downloadMedia(url: String): ByteArray {
   val response = get(url)
@@ -78,7 +79,24 @@ fun createCachedImageHttpClient(
     cfSessionStore: PawchiveCfSessionStore,
     challengeResolver: PawchiveChallengeResolver,
 ): HttpClient {
-  val client = createCachedImageClient()
+  val client = createCachedImageClient(enableHttpCache = true)
+  return configureCachedImageClient(
+      client,
+      progressTracker,
+      settings,
+      cfSessionStore,
+      challengeResolver,
+  )
+}
+
+/** Streaming download client without in-memory HttpCache buffering for large attachments/ZIPs. */
+fun createMediaDownloadHttpClient(
+    progressTracker: ImageProgressTracker,
+    settings: AppSettings,
+    cfSessionStore: PawchiveCfSessionStore,
+    challengeResolver: PawchiveChallengeResolver,
+): HttpClient {
+  val client = createCachedImageClient(enableHttpCache = false)
   return configureCachedImageClient(
       client,
       progressTracker,
@@ -105,17 +123,20 @@ fun createCachedImageHttpClient(
   )
 }
 
-private fun createCachedImageClient(engine: HttpClientEngine? = null): HttpClient =
+private fun createCachedImageClient(
+    engine: HttpClientEngine? = null,
+    enableHttpCache: Boolean = true,
+): HttpClient =
     if (engine == null) {
       HttpClient {
         expectSuccess = false
-        install(HttpCache)
+        if (enableHttpCache) install(HttpCache)
         install(BodyProgress)
       }
     } else {
       HttpClient(engine) {
         expectSuccess = false
-        install(HttpCache)
+        if (enableHttpCache) install(HttpCache)
         install(BodyProgress)
       }
     }
@@ -159,13 +180,18 @@ private fun HttpClient.installCachedImageInterceptors(
       try {
         suspend fun executeAttempt(challengeRetryCount: Int): HttpClientCall {
           val siteOrigin = PawchiveOriginPolicy.normalizedSiteOrigin(settings.baseUrl()).orEmpty()
-          val trusted = PawchiveOriginPolicy.isTrustedRequest(request.url.toString(), siteOrigin)
-          val context = if (trusted) cfSessionStore.load(siteOrigin) else null
+          val requestUrlString = request.url.toString()
+          val isOriginalFile =
+              PawchiveOriginPolicy.isOriginalFileRequest(requestUrlString, siteOrigin) ||
+                  (request.url.parameters["e"] != null && request.url.parameters["s"] != null)
+          val trusted = PawchiveOriginPolicy.isTrustedRequest(requestUrlString, siteOrigin)
+          val context = if (trusted && !isOriginalFile) cfSessionStore.load(siteOrigin) else null
           request.headers.remove(HttpHeaders.Cookie)
-          if (trusted && !context?.cookieHeader.isNullOrBlank()) {
+          if (trusted && !isOriginalFile && !context?.cookieHeader.isNullOrBlank()) {
             request.headers[HttpHeaders.Cookie] = context.cookieHeader
           }
-          request.headers[HttpHeaders.UserAgent] = context?.userAgent ?: "KC/1.0"
+          request.headers[HttpHeaders.UserAgent] =
+              if (isOriginalFile) KC_MEDIA_USER_AGENT else context?.userAgent ?: KC_MEDIA_USER_AGENT
           if (request.headers[HttpHeaders.Accept].isNullOrBlank()) {
             request.header(HttpHeaders.Accept, "*/*")
           }
@@ -176,11 +202,6 @@ private fun HttpClient.installCachedImageInterceptors(
             request.header(HttpHeaders.Referrer, "$siteOrigin/")
           }
 
-          val isOriginalFile =
-              request.url
-                  .toString()
-                  .startsWith(PawchiveOriginPolicy.fileOrigin(siteOrigin).orEmpty() + "/") ||
-                  (request.url.parameters["e"] != null && request.url.parameters["s"] != null)
           val call =
               if (isStreamDownload) {
                 if (isOriginalFile) {

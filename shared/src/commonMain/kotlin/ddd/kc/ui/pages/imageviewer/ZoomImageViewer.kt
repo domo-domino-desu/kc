@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,6 +66,7 @@ internal fun ZoomImageViewer(
   val resolvedStartIndex = startIndex.coerceIn(images.indices)
   val pagerState = rememberPagerState(resolvedStartIndex, pageCount = { images.size })
   val focusRequester = remember { FocusRequester() }
+  val loadedImageUrls = remember { mutableStateMapOf<String, Boolean>() }
 
   LaunchedEffect(Unit) { focusRequester.requestFocus() }
   LaunchedEffect(pagerState.currentPage, images) {
@@ -115,6 +117,8 @@ internal fun ZoomImageViewer(
       ZoomImagePage(
           fullUrl = image.imageUrl,
           thumbnailUrl = image.thumbnailUrl,
+          alreadyLoaded = loadedImageUrls[image.imageUrl] == true,
+          onLoaded = { url -> loadedImageUrls[url] = true },
           onClick = onClose,
       )
     }
@@ -153,11 +157,22 @@ internal fun ZoomImageViewer(
 }
 
 @Composable
-private fun ZoomImagePage(fullUrl: String?, thumbnailUrl: String?, onClick: () -> Unit) {
+private fun ZoomImagePage(
+    fullUrl: String?,
+    thumbnailUrl: String?,
+    alreadyLoaded: Boolean,
+    onLoaded: (String) -> Unit,
+    onClick: () -> Unit,
+) {
   val isGif = remember(fullUrl) { fullUrl?.let(::isGifUrl) == true }
-  var isLoading by remember(fullUrl) { mutableStateOf(true) }
+  var isLoading by remember(fullUrl) { mutableStateOf(!alreadyLoaded) }
   var loadFailed by remember(fullUrl) { mutableStateOf(false) }
-  var loadLifecycleState by remember(fullUrl) { mutableStateOf(ImageLoadLifecycleState.Idle) }
+  var loadLifecycleState by
+      remember(fullUrl) {
+        mutableStateOf(
+            if (alreadyLoaded) ImageLoadLifecycleState.Success else ImageLoadLifecycleState.Idle
+        )
+      }
   var failureKind by remember(fullUrl) { mutableStateOf("") }
   val progressState =
       rememberImageLoadProgressState(progressKey = fullUrl, lifecycleState = loadLifecycleState)
@@ -176,11 +191,16 @@ private fun ZoomImagePage(fullUrl: String?, thumbnailUrl: String?, onClick: () -
           onLoadStateChanged = { state ->
             loadLifecycleState = state
             isLoading =
-                state == ImageLoadLifecycleState.Idle || state == ImageLoadLifecycleState.Loading
+                !alreadyLoaded &&
+                    (state == ImageLoadLifecycleState.Idle ||
+                        state == ImageLoadLifecycleState.Loading)
             loadFailed = state == ImageLoadLifecycleState.Error
+            if (state == ImageLoadLifecycleState.Success && !fullUrl.isNullOrBlank()) {
+              onLoaded(fullUrl)
+            }
           },
       )
-      if (isLoading) {
+      if (isLoading && !alreadyLoaded) {
         CenterCircularWavyImageLoadingProgress(
             progressState = progressState,
             modifier = Modifier.align(Alignment.Center),
@@ -208,14 +228,17 @@ private fun ZoomImagePage(fullUrl: String?, thumbnailUrl: String?, onClick: () -
             },
         onLoading = {
           failureKind = ""
-          isLoading = true
+          if (!alreadyLoaded) {
+            isLoading = true
+            loadLifecycleState = ImageLoadLifecycleState.Loading
+          }
           loadFailed = false
-          loadLifecycleState = ImageLoadLifecycleState.Loading
         },
         onSuccess = {
           isLoading = false
           loadFailed = false
           loadLifecycleState = ImageLoadLifecycleState.Success
+          if (!fullUrl.isNullOrBlank()) onLoaded(fullUrl)
         },
         onError = { error ->
           val cause = error.result.throwable
@@ -233,7 +256,7 @@ private fun ZoomImagePage(fullUrl: String?, thumbnailUrl: String?, onClick: () -
         onTap = { onClick() },
     )
 
-    if (isLoading) {
+    if (isLoading && !alreadyLoaded) {
       CenterCircularWavyImageLoadingProgress(
           progressState = progressState,
           modifier = Modifier.align(Alignment.Center),

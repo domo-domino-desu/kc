@@ -24,12 +24,24 @@ object PawchiveOriginPolicy {
     return "${parsed.protocol.name}://$host$portSuffix"
   }
 
+  fun isOriginalFileRequest(requestUrl: String, siteOrigin: String): Boolean {
+    val parsedRequest = parseHttpsOrigin(requestUrl) ?: return false
+    val parsedSite = parseHttpsOrigin(siteOrigin) ?: return false
+    val normalizedSite = parsedSite.origin()
+    if (parsedRequest.origin() == fileOrigin(normalizedSite)) return true
+    val baseHost = parsedSite.host.removePrefix("www.")
+    val reqHost = parsedRequest.host
+    if (!reqHost.endsWith(".$baseHost")) return false
+    val prefix = reqHost.removeSuffix(".$baseHost")
+    return prefix.length >= 2 && prefix[0] == 'n' && prefix.drop(1).all(Char::isDigit)
+  }
+
   fun isTrustedRequest(requestUrl: String, siteOrigin: String): Boolean {
     val requestOrigin = parseHttpsOrigin(requestUrl)?.origin() ?: return false
     val normalizedSite = normalizedSiteOrigin(siteOrigin) ?: return false
     return requestOrigin == normalizedSite ||
         requestOrigin == mediaOrigin(normalizedSite) ||
-        requestOrigin == fileOrigin(normalizedSite)
+        isOriginalFileRequest(requestUrl, normalizedSite)
   }
 
   private fun parseHttpsOrigin(raw: String): Url? {

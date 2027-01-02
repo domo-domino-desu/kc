@@ -401,7 +401,12 @@ internal fun PostDetailPage(
         val thumbnailUrl = file.thumbnailUrl(cdnUrl)
         val fullUrl = file.fullUrl(cdnUrl)
         val fullImageEnabled = file.canLoadFullImage()
-        val imageStateKey = fullUrl ?: thumbnailUrl ?: "img-$idx"
+        val imageStateKey =
+            file.path?.takeIf { it.isNotBlank() }
+                ?: file.name?.takeIf { it.isNotBlank() }
+                ?: fullUrl
+                ?: thumbnailUrl
+                ?: "img-$idx"
         val imageState =
             remember(imageStateKey) {
               imageLoadStates.getOrPut(imageStateKey) {

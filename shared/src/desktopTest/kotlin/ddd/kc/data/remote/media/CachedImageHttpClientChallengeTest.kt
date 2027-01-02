@@ -134,7 +134,8 @@ class CachedImageHttpClientChallengeTest {
     assertContentEquals(byteArrayOf(9, 8, 7), downloaded.toByteArray())
     assertEquals(2, requests.size)
     assertEquals(1, resolutionCount)
-    assertEquals("cf_clearance=token", requests[0].headers[HttpHeaders.Cookie])
+    assertNull(requests[0].headers[HttpHeaders.Cookie])
+    assertEquals(KC_MEDIA_USER_AGENT, requests[0].headers[HttpHeaders.UserAgent])
     assertEquals("$SITE/", requests[0].headers[HttpHeaders.Referrer])
   }
 

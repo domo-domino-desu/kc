@@ -7,6 +7,7 @@ import ddd.kc.data.local.security.KSafeSecretStore
 import ddd.kc.data.local.security.SecretStore
 import ddd.kc.data.local.settings.AppSettings
 import ddd.kc.data.remote.media.createCachedImageHttpClient
+import ddd.kc.data.remote.media.createMediaDownloadHttpClient
 import ddd.kc.data.remote.network.KcSessionStore
 import ddd.kc.data.remote.network.PawchiveApi
 import ddd.kc.data.remote.network.PawchiveHttpGateway
@@ -75,6 +76,9 @@ fun dataModule() = module {
   single(named(KOIN_QUALIFIER_CACHED_IMAGE_CLIENT)) {
     createCachedImageHttpClient(get(), get(), get(), get())
   }
+  single(named(KOIN_QUALIFIER_MEDIA_DOWNLOAD_CLIENT)) {
+    createMediaDownloadHttpClient(get(), get(), get(), get())
+  }
   single {
     PawchiveHttpGateway(
         get(named(KOIN_QUALIFIER_PAWCHIVE_CLIENT)),
@@ -93,7 +97,7 @@ fun dataModule() = module {
         get(),
         get(),
         get(),
-        get(named(KOIN_QUALIFIER_CACHED_IMAGE_CLIENT)),
+        get(named(KOIN_QUALIFIER_MEDIA_DOWNLOAD_CLIENT)),
         Dispatchers.IO,
     )
   }
