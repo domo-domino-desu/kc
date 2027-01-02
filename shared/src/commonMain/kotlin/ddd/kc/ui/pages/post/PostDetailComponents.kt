@@ -40,8 +40,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import be.digitalia.compose.htmlconverter.htmlToAnnotatedString
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.memory.MemoryCache
+import coil3.request.ImageRequest
 import ddd.kc.data.model.Comment
 import ddd.kc.data.model.PostFile
 import ddd.kc.data.model.canDownload
@@ -55,7 +57,6 @@ import ddd.kc.generated.symbols.icons.materialsymbols.icons.HdW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.HdW400OutlinedFill
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.LinkW400Outlined
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.ScheduleW400Outlined
-import ddd.kc.ui.components.NetworkImage
 import ddd.kc.ui.components.PlatformVideoPlayer
 import ddd.kc.ui.components.paging.TranslationBlockState
 import ddd.kc.ui.components.paging.TranslationStatus
@@ -454,10 +455,12 @@ internal class PostAttachmentImageState(
     showFullImage: Boolean,
     fullImageLoaded: Boolean,
     loadLifecycleState: ImageLoadLifecycleState = ImageLoadLifecycleState.Idle,
+    thumbnailMemoryCacheKey: MemoryCache.Key? = null,
 ) {
   var showFullImage by mutableStateOf(showFullImage)
   var fullImageLoaded by mutableStateOf(fullImageLoaded)
   var loadLifecycleState by mutableStateOf(loadLifecycleState)
+  var thumbnailMemoryCacheKey by mutableStateOf(thumbnailMemoryCacheKey)
 }
 
 internal fun createPostAttachmentImageState(
@@ -510,10 +513,31 @@ internal fun PostAttachmentImage(
       onClick()
     }
   }
-  SubcomposeAsyncImage(
-      model = url,
-      contentDescription = contentDescription,
-      contentScale = ContentScale.Fit,
+  val platformContext = LocalPlatformContext.current
+  val isShowingFullUrl = url == fullUrl
+  val request =
+      remember(platformContext, url, isShowingFullUrl, imageState.thumbnailMemoryCacheKey) {
+        ImageRequest.Builder(platformContext)
+            .data(url)
+            .apply {
+              if (isShowingFullUrl && imageState.thumbnailMemoryCacheKey != null) {
+                placeholderMemoryCacheKey(imageState.thumbnailMemoryCacheKey)
+              }
+            }
+            .build()
+      }
+  var painterReady by remember(url) { mutableStateOf(false) }
+  val showFullLoadingBar =
+      isShowingFullUrl &&
+          !imageState.fullImageLoaded &&
+          !painterReady &&
+          imageState.loadLifecycleState == ImageLoadLifecycleState.Loading
+  val showSkeleton =
+      !isShowingFullUrl &&
+          !painterReady &&
+          imageState.loadLifecycleState != ImageLoadLifecycleState.Error
+
+  Box(
       modifier =
           modifier
               .fillMaxWidth()
@@ -523,48 +547,53 @@ internal fun PostAttachmentImage(
                   if (fullImageEnabled)
                       Modifier.testTag("image-open").clickable(onClick = clickAction)
                   else Modifier
-              ),
-      onLoading = { imageState.loadLifecycleState = ImageLoadLifecycleState.Loading },
-      onSuccess = { state ->
-        imageState.loadLifecycleState = ImageLoadLifecycleState.Success
-        val size = state.painter.intrinsicSize
-        if (
-            size.width > 0f && size.height > 0f && size.width.isFinite() && size.height.isFinite()
-        ) {
-          aspectRatioCache[url] = size.width / size.height
-        }
-        imageState.fullImageLoaded = !hasDistinctFullUrl || url == fullUrl
-      },
-      onError = {
-        imageState.loadLifecycleState = ImageLoadLifecycleState.Error
-        if (url == fullUrl && hasDistinctFullUrl) {
-          imageState.showFullImage = false
-          imageState.fullImageLoaded = false
-        }
-      },
-      loading = {
-        if (url == fullUrl && !thumbnailUrl.isNullOrBlank()) {
-          Box(modifier = Modifier.fillMaxSize()) {
-            NetworkImage(
-                url = thumbnailUrl,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit,
-                contentDescription = contentDescription,
-            )
-            TopLinearImageLoadingProgress(
-                progressState = progressState,
-                modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
-            )
+              )
+  ) {
+    if (showSkeleton) {
+      SkeletonBlock(modifier = Modifier.fillMaxSize())
+    }
+    if (imageState.loadLifecycleState == ImageLoadLifecycleState.Error && !painterReady) {
+      Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
+    }
+    AsyncImage(
+        model = request,
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Fit,
+        modifier = Modifier.fillMaxSize(),
+        onLoading = {
+          if (!isShowingFullUrl || !imageState.fullImageLoaded) {
+            imageState.loadLifecycleState = ImageLoadLifecycleState.Loading
           }
-        } else {
-          SkeletonBlock(modifier = Modifier.fillMaxSize())
-        }
-      },
-      error = {
-        Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceVariant))
-      },
-      success = { SubcomposeAsyncImageContent() },
-  )
+        },
+        onSuccess = { state ->
+          painterReady = true
+          imageState.loadLifecycleState = ImageLoadLifecycleState.Success
+          if (!isShowingFullUrl) {
+            imageState.thumbnailMemoryCacheKey = state.result.memoryCacheKey
+          }
+          val size = state.painter.intrinsicSize
+          if (
+              size.width > 0f && size.height > 0f && size.width.isFinite() && size.height.isFinite()
+          ) {
+            aspectRatioCache[url] = size.width / size.height
+          }
+          imageState.fullImageLoaded = !hasDistinctFullUrl || isShowingFullUrl
+        },
+        onError = {
+          imageState.loadLifecycleState = ImageLoadLifecycleState.Error
+          if (isShowingFullUrl && hasDistinctFullUrl) {
+            imageState.showFullImage = false
+            imageState.fullImageLoaded = false
+          }
+        },
+    )
+    if (showFullLoadingBar) {
+      TopLinearImageLoadingProgress(
+          progressState = progressState,
+          modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter),
+      )
+    }
+  }
 }
 
 @Composable

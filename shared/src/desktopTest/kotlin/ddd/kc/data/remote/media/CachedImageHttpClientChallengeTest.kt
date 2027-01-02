@@ -91,6 +91,53 @@ class CachedImageHttpClientChallengeTest {
     assertEquals(1, resolutionCount)
   }
 
+  @Test
+  fun streamDownloadSendsCfContextAndRetriesChallenge() = runTest {
+    val requests = mutableListOf<HttpRequestData>()
+    var resolutionCount = 0
+    val engine = MockEngine { request ->
+      requests += request
+      if (requests.size == 1) {
+        respond(
+            content = "<title>Just a moment...</title><div id=\"challenge-running\"></div>",
+            status = HttpStatusCode.Forbidden,
+            headers =
+                headersOf(
+                    HttpHeaders.Server to listOf("cloudflare"),
+                    "cf-ray" to listOf("download-ray"),
+                    HttpHeaders.ContentType to listOf(ContentType.Text.Html.toString()),
+                ),
+        )
+      } else {
+        respond(byteArrayOf(9, 8, 7), HttpStatusCode.OK)
+      }
+    }
+    val store = PawchiveCfSessionStore(TestSecretStore(), Json)
+    store.save(SITE, PawchiveCfSession("cf_clearance=token", "Browser/1"))
+    val client =
+        createCachedImageHttpClient(
+            engine,
+            ImageProgressTracker(),
+            settings(),
+            store,
+            PawchiveChallengeResolver {
+              resolutionCount++
+              true
+            },
+        )
+    val downloaded = mutableListOf<Byte>()
+
+    client.downloadMediaTo(FILE_URL) { buffer, count ->
+      for (i in 0 until count) downloaded += buffer[i]
+    }
+
+    assertContentEquals(byteArrayOf(9, 8, 7), downloaded.toByteArray())
+    assertEquals(2, requests.size)
+    assertEquals(1, resolutionCount)
+    assertEquals("cf_clearance=token", requests[0].headers[HttpHeaders.Cookie])
+    assertEquals("$SITE/", requests[0].headers[HttpHeaders.Referrer])
+  }
+
   private fun client(engine: MockEngine, store: PawchiveCfSessionStore) =
       createCachedImageHttpClient(
           engine,
@@ -111,5 +158,6 @@ class CachedImageHttpClientChallengeTest {
   companion object {
     private const val SITE = AppSettings.PAWCHIVE_DEFAULT_BASE_URL
     private val MEDIA_URL = requireNotNull(PawchiveOriginPolicy.mediaOrigin(SITE)) + "/data/a"
+    private val FILE_URL = requireNotNull(PawchiveOriginPolicy.fileOrigin(SITE)) + "/data/a.bin"
   }
 }

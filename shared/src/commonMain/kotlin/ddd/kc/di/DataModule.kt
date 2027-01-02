@@ -88,7 +88,15 @@ fun dataModule() = module {
   single { TranslationDispatcher(get()) }
   single { TranslationEngine(get(), get()) }
   single<AppDatabase> { get<AppDatabaseBuilderFactory>().create().build() }
-  single { PostRepository(get(), get(), get(), get(), Dispatchers.IO) }
+  single {
+    PostRepository(
+        get(),
+        get(),
+        get(),
+        get(named(KOIN_QUALIFIER_CACHED_IMAGE_CLIENT)),
+        Dispatchers.IO,
+    )
+  }
   single { CreatorRepository(get(), get(), get(), Dispatchers.IO) }
   single { TagRepository(get(), get(), get(), Dispatchers.IO) }
   single { ActivityHistoryRepository(get(), get(), Dispatchers.IO) }
