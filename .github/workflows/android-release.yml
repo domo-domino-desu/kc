@@ -111,21 +111,37 @@ jobs:
 
       - name: Publish pre-release for branch
         if: startsWith(github.ref, 'refs/heads/')
-        uses: ncipollo/release-action@v1.21.0
-        with:
-          tag: pre-${{ github.ref_name }}
-          name: Pre Release (${{ github.ref_name }})
-          body: |
-            Automated pre-release build from ${{ github.ref_name }}.
-            Commit: ${{ github.sha }}
-          prerelease: true
-          allowUpdates: true
-          removeArtifacts: true
-          replacesArtifacts: true
-          commit: ${{ github.sha }}
-          artifacts: |
-            androidApp/build/outputs/apk/release/*.apk
-            androidApp/build/outputs/bundle/release/*.aab
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: pre-${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/releases"
+          # Stage both assets before replacing the old release. Editing it in
+          # place would keep the original publication date.
+          staging="staging-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          notes=$(printf 'Automated pre-release build from %s.\nCommit: %s\n' "$GITHUB_REF_NAME" "$GITHUB_SHA")
+          draft=$(gh api "$api" -f tag_name="$staging" -f target_commitish="$GITHUB_SHA" \
+            -f name="Pre Release ($GITHUB_REF_NAME)" -f body="$notes" \
+            -F draft=true -F prerelease=true --jq .id)
+          trap 'gh api -X DELETE "$api/$draft"' EXIT
+          gh release upload "$staging" androidApp/build/outputs/{apk/release/*.apk,bundle/release/*.aab}
+
+          if old=$(gh api "$api/tags/$TAG" 2>&1); then
+            old_id=$(jq -er 'select(.prerelease and .tag_name == env.TAG) | .id' <<<"$old")
+          elif [[ "$old" != *"HTTP 404"* ]]; then
+            echo "$old" >&2
+            exit 1
+          fi
+
+          git push --force origin "$GITHUB_SHA:refs/tags/$TAG"
+          # Keep the staged build recoverable if publication fails after deletion.
+          trap - EXIT
+          if [[ -n "${old_id:-}" ]]; then
+            gh api -X DELETE "$api/$old_id"
+          fi
+          gh api -X PATCH "$api/$draft" -f tag_name="$TAG" -F draft=false \
+            -F prerelease=true -f make_latest=false --jq .html_url
 
       - name: Publish versioned release for tag
         if: startsWith(github.ref, 'refs/tags/v')
