@@ -1,5 +1,7 @@
 # KC：Material Design 3 Expressive 风格的第三方 Pawchive 客户端
 
+[![Release](https://img.shields.io/github/v/release/domo-domino-desu/kc?label=release)](https://github.com/domo-domino-desu/kc/releases/latest) [![Android Build and Release](https://github.com/domo-domino-desu/kc/actions/workflows/android-release.yml/badge.svg?branch=paw)](https://github.com/domo-domino-desu/kc/actions/workflows/android-release.yml?query=branch%3Apaw) [![Tests and Lint](https://github.com/domo-domino-desu/kc/actions/workflows/check.yml/badge.svg?branch=paw)](https://github.com/domo-domino-desu/kc/actions/workflows/check.yml?query=branch%3Apaw) [![APK v1.1.1 · 7.97 MiB](https://img.shields.io/badge/APK%20v1.1.1-7.97%20MiB-0078D4)](https://github.com/domo-domino-desu/kc/releases/tag/v1.1.1)
+
 ## 警告
 
 - 本 App 与 Pawchive 官方并无任何联系，使用此 App 可能会违反 Pawchive 的使用条款而被封禁账户，请自行评估风险。
