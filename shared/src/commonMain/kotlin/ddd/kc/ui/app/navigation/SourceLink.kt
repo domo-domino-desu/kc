@@ -32,6 +32,7 @@ internal fun parseSourceLink(raw: String): SourceLink? {
     "patreon.com" ->
         when {
           first == "posts" -> post("patreon", path.getOrNull(1)?.substringAfterLast('-'))
+          path.size == 3 && path[1] == "posts" -> post("patreon", path[2].substringAfterLast('-'))
           first == "user" ->
               url.parameters["u"]
                   ?.takeIf { it.matches(Regex("[0-9]+")) }

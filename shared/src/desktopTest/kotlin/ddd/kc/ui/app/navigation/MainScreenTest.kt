@@ -34,6 +34,10 @@ class MainScreenTest {
   @Test
   fun sourceLinksPreserveIdentity() {
     assertEquals(
+        SourceLink("patreon", "148486910", post = true),
+        parseSourceLink("https://www.patreon.com/ozoneserpent/posts/miltank-virus-148486910"),
+    )
+    assertEquals(
         SourceLink("patreon", "Xipa645"),
         parseSourceLink("https://www.patreon.com/cw/Xipa645?x=1"),
     )

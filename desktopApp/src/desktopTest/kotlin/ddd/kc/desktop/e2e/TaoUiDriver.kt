@@ -215,6 +215,39 @@ internal class TaoUiDriver(private val adapter: TaoSceneAdapter) {
   fun count(tag: String): Int =
       nodes().count { it.config.getOrNull(SemanticsProperties.TestTag) == tag && visible(it) }
 
+  suspend fun clickTextLink(label: String) {
+    var point: Offset? = null
+    until("find-body-link") {
+      point =
+          nodes().firstNotNullOfOrNull { node ->
+            val text =
+                node.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()
+                    ?: return@firstNotNullOfOrNull null
+            val start = text.text.indexOf(label)
+            if (start < 0) return@firstNotNullOfOrNull null
+            if (text.getLinkAnnotations(start, start + label.length).isEmpty())
+                return@firstNotNullOfOrNull null
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            if (
+                node.config
+                    .getOrNull(SemanticsActions.GetTextLayoutResult)
+                    ?.action
+                    ?.invoke(layouts) != true
+            )
+                return@firstNotNullOfOrNull null
+            val center = layouts.first().getBoundingBox(start + label.length / 2).center
+            (node.positionInWindow + center).takeIf { node.boundsInWindow.contains(it) }
+          }
+      point != null
+    }
+    val target = checkNotNull(point)
+    pointer(PointerEventType.Move, target)
+    pointer(PointerEventType.Press, target, pressed = true)
+    delay(50)
+    pointer(PointerEventType.Release, target)
+    settleFrames()
+  }
+
   fun hasText(vararg texts: String): Boolean = nodes().any { visible(it) && label(it) in texts }
 
   fun hasLabel(vararg labels: String): Boolean =

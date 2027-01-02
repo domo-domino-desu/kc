@@ -7,6 +7,31 @@ internal fun onlineScenarios(
     browser: List<String>,
 ): LinkedHashMap<String, suspend () -> Unit> =
     linkedMapOf<String, suspend () -> Unit>(
+            "post-body-links" to
+                {
+                  ui.until("link-listener") { links.subscriptionCount.value > 0 }
+                  val before = browser.size
+                  check(links.tryEmit("https://pawchive.pw/patreon/user/105544/post/180030648"))
+                  for (title in
+                      listOf(
+                          "miltank virus",
+                          "fashion statement",
+                          "How I met your mother",
+                          "DNA sharing",
+                          "hive takeover",
+                      )) {
+                    ui.until("source-post") { ui.hasText("top pieces of 2026") }
+                    ui.clickTextLink(title)
+                    ui.until("linked-post") {
+                      check(browser.size == before)
+                      ui.hasText(title) && !ui.hasText("top pieces of 2026")
+                    }
+                    ui.back()
+                  }
+                  ui.until("source-post-restored") { ui.hasText("top pieces of 2026") }
+                  ui.back()
+                  ui.get("nav-works")
+                },
             "source-links" to
                 {
                   ui.until("link-listener") { links.subscriptionCount.value > 0 }
