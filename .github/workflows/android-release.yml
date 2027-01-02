@@ -143,6 +143,16 @@ jobs:
           gh api -X PATCH "$api/$draft" -f tag_name="$TAG" -F draft=false \
             -F prerelease=true -f make_latest=false --jq .html_url
 
+      - name: Generate APK size badge data
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=androidApp/build/outputs/apk/release/androidApp-release.apk
+          test -s "$apk"
+          size=$(LC_ALL=C awk -v n="$(stat -Lc %s "$apk")" 'BEGIN {printf "%.2f MiB", n / 1048576}')
+          jq -n --arg size "$size" '{schemaVersion:1,label:"APK",message:$size,color:"0078D4"}' > apk-size.json
+
       - name: Publish versioned release for tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: ncipollo/release-action@v1.21.0
@@ -158,3 +168,4 @@ jobs:
           artifacts: |
             androidApp/build/outputs/apk/release/*.apk
             androidApp/build/outputs/bundle/release/*.aab
+            apk-size.json

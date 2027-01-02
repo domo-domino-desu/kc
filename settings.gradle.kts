@@ -46,7 +46,11 @@ fun sharedBuildDirectory(): File {
   return directory
 }
 
-includeBuild(sharedBuildDirectory()) {
+val sharedBuild = sharedBuildDirectory()
+
+apply(from = sharedBuild.resolve("gradle/security-updates.settings.gradle.kts"))
+
+includeBuild(sharedBuild) {
   name = "ddd-kt"
   dependencySubstitution {
     listOf("platform", "ui", "translation").forEach { name ->

@@ -1,5 +1,5 @@
 [versions]
-kotlin = "2.4.10"
+kotlin = "2.4.21"
 
 agp = "9.3.2"
 aboutlibraries = "15.1.1"
