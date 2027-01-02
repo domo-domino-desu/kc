@@ -130,44 +130,42 @@ class AppSettings(
       key: Preferences.Key<String>,
       state: MutableStateFlow<AiFilterMode>,
       value: AiFilterMode,
-  ) =
-      mutationMutex.withLock {
-        dataStore.edit { it[key] = value.persistedValue }
-        state.value = value
-      }
+  ) = mutationMutex.withLock {
+    dataStore.edit { it[key] = value.persistedValue }
+    state.value = value
+  }
 
   /** Commits the complete non-secret snapshot in one DataStore transaction. */
-  suspend fun save(value: AppPreferences) =
-      mutationMutex.withLock {
-        val normalized = normalize(value)
-        val apiKey = normalized.translationSettings.openAiConfig.apiKey.trim()
-        if (apiKey.isBlank()) secretStore.delete(OPENAI_API_KEY_SECRET)
-        else secretStore.put(OPENAI_API_KEY_SECRET, apiKey)
+  suspend fun save(value: AppPreferences) = mutationMutex.withLock {
+    val normalized = normalize(value)
+    val apiKey = normalized.translationSettings.openAiConfig.apiKey.trim()
+    if (apiKey.isBlank()) secretStore.delete(OPENAI_API_KEY_SECRET)
+    else secretStore.put(OPENAI_API_KEY_SECRET, apiKey)
 
-        dataStore.edit { persisted ->
-          persisted[CELL_MIN_WIDTH_DP] = normalized.cellMinWidthDp
-          persisted[DOWNLOAD_SAVE_PATH] = normalized.downloadSavePath
-          persisted[DOWNLOAD_ALLOW_MEDIA_INDEXING] = normalized.downloadAllowMediaIndexing
-          persisted[DOWNLOAD_SUBFOLDER_MODE] = normalized.downloadSubfolderMode.persistedValue
-          persisted[DOWNLOAD_FILE_NAME_MODE] = normalized.downloadFileNameMode.persistedValue
-          persisted[DOWNLOAD_CUSTOM_FILE_NAME_TEMPLATE] = normalized.downloadCustomFileNameTemplate
-          persisted[PAWCHIVE_BASE_URL] = normalized.pawchiveBaseUrl
-          persisted[THEME_MODE] = normalized.themeMode.persistedValue
-          persisted[UI_LANGUAGE] = normalized.language.persistedValue
-          val translation = normalized.translationSettings
-          persisted[TRANSLATION_ENABLED] = translation.enabled
-          persisted[TRANSLATION_PROVIDER] = translation.provider.persistedValue
-          persisted[INDEX_TRANSLATE_MODEL] = translation.indexTranslateModel.modelId
-          persisted[TRANSLATION_TARGET_LANG] = translation.targetLanguageCode
-          persisted[TRANSLATION_CHUNK_WORD_LIMIT] = translation.chunkWordLimit
-          persisted[TRANSLATION_MAX_CONCURRENCY] = translation.maxConcurrency
-          persisted[OPENAI_TRANSLATION_BASE_URL] = translation.openAiConfig.baseUrl
-          persisted.remove(OPENAI_TRANSLATION_API_KEY)
-          persisted[OPENAI_TRANSLATION_MODEL] = translation.openAiConfig.model
-          persisted[OPENAI_TRANSLATION_PROMPT] = translation.openAiConfig.promptTemplate
-        }
-        publish(normalized)
-      }
+    dataStore.edit { persisted ->
+      persisted[CELL_MIN_WIDTH_DP] = normalized.cellMinWidthDp
+      persisted[DOWNLOAD_SAVE_PATH] = normalized.downloadSavePath
+      persisted[DOWNLOAD_ALLOW_MEDIA_INDEXING] = normalized.downloadAllowMediaIndexing
+      persisted[DOWNLOAD_SUBFOLDER_MODE] = normalized.downloadSubfolderMode.persistedValue
+      persisted[DOWNLOAD_FILE_NAME_MODE] = normalized.downloadFileNameMode.persistedValue
+      persisted[DOWNLOAD_CUSTOM_FILE_NAME_TEMPLATE] = normalized.downloadCustomFileNameTemplate
+      persisted[PAWCHIVE_BASE_URL] = normalized.pawchiveBaseUrl
+      persisted[THEME_MODE] = normalized.themeMode.persistedValue
+      persisted[UI_LANGUAGE] = normalized.language.persistedValue
+      val translation = normalized.translationSettings
+      persisted[TRANSLATION_ENABLED] = translation.enabled
+      persisted[TRANSLATION_PROVIDER] = translation.provider.persistedValue
+      persisted[INDEX_TRANSLATE_MODEL] = translation.indexTranslateModel.modelId
+      persisted[TRANSLATION_TARGET_LANG] = translation.targetLanguageCode
+      persisted[TRANSLATION_CHUNK_WORD_LIMIT] = translation.chunkWordLimit
+      persisted[TRANSLATION_MAX_CONCURRENCY] = translation.maxConcurrency
+      persisted[OPENAI_TRANSLATION_BASE_URL] = translation.openAiConfig.baseUrl
+      persisted.remove(OPENAI_TRANSLATION_API_KEY)
+      persisted[OPENAI_TRANSLATION_MODEL] = translation.openAiConfig.model
+      persisted[OPENAI_TRANSLATION_PROMPT] = translation.openAiConfig.promptTemplate
+    }
+    publish(normalized)
+  }
 
   /**
    * Replaces only the Pawchive endpoint when it still matches [expectedBaseUrl]. This prevents a
@@ -176,16 +174,15 @@ class AppSettings(
   suspend fun updateBaseUrlFromRedirect(
       expectedBaseUrl: String,
       redirectedBaseUrl: String,
-  ): Boolean =
-      mutationMutex.withLock {
-        val expected = normalizeBaseUrl(expectedBaseUrl)
-        if (preferences.value.pawchiveBaseUrl != expected) return@withLock false
-        val redirected = normalizeBaseUrl(redirectedBaseUrl)
-        if (redirected == expected) return@withLock true
-        dataStore.edit { persisted -> persisted[PAWCHIVE_BASE_URL] = redirected }
-        publish(preferences.value.copy(pawchiveBaseUrl = redirected))
-        true
-      }
+  ): Boolean = mutationMutex.withLock {
+    val expected = normalizeBaseUrl(expectedBaseUrl)
+    if (preferences.value.pawchiveBaseUrl != expected) return@withLock false
+    val redirected = normalizeBaseUrl(redirectedBaseUrl)
+    if (redirected == expected) return@withLock true
+    dataStore.edit { persisted -> persisted[PAWCHIVE_BASE_URL] = redirected }
+    publish(preferences.value.copy(pawchiveBaseUrl = redirected))
+    true
+  }
 
   private fun publish(value: AppPreferences) {
     preferences.value = value
@@ -323,8 +320,8 @@ class AppSettings(
     const val TRANSLATION_MAX_CONCURRENCY_MIN = 1
     const val TRANSLATION_MAX_CONCURRENCY_MAX = 8
     const val DOWNLOAD_CUSTOM_FILE_NAME_TEMPLATE_DEFAULT = "{post_id}-{title}"
-    const val PAWCHIVE_DEFAULT_BASE_URL = "https://pawchive.st"
-    const val PAWCHIVE_ALT_BASE_URL = "https://pawchive.pw"
+    const val PAWCHIVE_DEFAULT_BASE_URL = "https://pawchive.pw"
+    const val PAWCHIVE_ALT_BASE_URL = "https://pawchive.st"
 
     val supportedPawchiveBaseUrls = listOf(PAWCHIVE_DEFAULT_BASE_URL, PAWCHIVE_ALT_BASE_URL)
     val supportedThemeModes = listOf(ThemeMode.SYSTEM, ThemeMode.LIGHT, ThemeMode.DARK)

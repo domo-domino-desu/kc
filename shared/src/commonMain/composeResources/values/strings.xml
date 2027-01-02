@@ -276,4 +276,8 @@
   <string name="translation_provider_index_translate">IndexTranslate</string>
   <string name="index_translate_model">IndexTranslate model</string>
   <string name="index_translate_model_desc">Used for IndexTranslate and when Google translation fails.</string>
+  <string name="link_title">Open link</string>
+  <string name="link_missing">No match found. This creator or post may not have been imported into Pawchive yet.</string>
+  <string name="link_failed">Could not check this link. Try again later.</string>
+  <string name="link_browser">Open in browser</string>
 </resources>

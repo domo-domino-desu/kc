@@ -215,6 +215,8 @@ internal class TaoUiDriver(private val adapter: TaoSceneAdapter) {
   fun count(tag: String): Int =
       nodes().count { it.config.getOrNull(SemanticsProperties.TestTag) == tag && visible(it) }
 
+  fun hasText(vararg texts: String): Boolean = nodes().any { visible(it) && label(it) in texts }
+
   fun hasLabel(vararg labels: String): Boolean =
       nodes().any {
         visible(it) && label(it) in labels && it.config.getOrNull(SemanticsActions.OnClick) != null

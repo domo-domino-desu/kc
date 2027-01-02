@@ -220,6 +220,18 @@ class CreatorRepository(
     }
   }
 
+  suspend fun resolveCreator(service: String, value: String, byId: Boolean): Creator? =
+      withContext(ioContext) {
+        val dao = db.creatorDao()
+        suspend fun lookup() =
+            if (byId) dao.find(service, value) else dao.byHandle(service, value).singleOrNull()
+        lookup()?.toModel()
+            ?: run {
+              refreshCreators(forceRefresh = false)
+              lookup()?.toModel()
+            }
+      }
+
   suspend fun getAllCreators(forceRefresh: Boolean): List<Creator> =
       withContext(ioContext) {
         val sync = db.creatorDao().findSync(CREATORS_SYNC_KEY)
@@ -255,11 +267,10 @@ class CreatorRepository(
         val localEntities = creatorDao.listAll()
         val localByKey = localEntities.associateBy { it.service to it.creatorId }
         val remoteKeys = HashSet<Pair<String, String>>(remoteEntities.size)
-        val upserts =
-            remoteEntities.filter { entity ->
-              remoteKeys += entity.service to entity.creatorId
-              localByKey[entity.service to entity.creatorId] != entity
-            }
+        val upserts = remoteEntities.filter { entity ->
+          remoteKeys += entity.service to entity.creatorId
+          localByKey[entity.service to entity.creatorId] != entity
+        }
         val deletes = localEntities.filter { (it.service to it.creatorId) !in remoteKeys }
         val cachedAtMs = currentTimeMs()
         creatorDao.applyDiff(

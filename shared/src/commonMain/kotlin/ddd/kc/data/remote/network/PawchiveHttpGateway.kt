@@ -55,28 +55,27 @@ class PawchiveHttpGateway(
       val requestUrl = Url("$baseUrl/account/login")
       val siteOrigin = requireNotNull(PawchiveOriginPolicy.normalizedSiteOrigin(baseUrl))
       val cfContext = cfSessionStore.load(siteOrigin)
-      val response =
-          client.request {
-            method = HttpMethod.Post
-            url(requestUrl)
-            headers {
-              this[HttpHeaders.UserAgent] = cfContext.userAgent
-              this[HttpHeaders.Accept] = "text/html,application/xhtml+xml"
-              this[HttpHeaders.AcceptLanguage] = "en-US,en;q=0.9"
-              if (cfContext.cookieHeader.isNotBlank()) {
-                this[HttpHeaders.Cookie] = cfContext.cookieHeader
-              }
-            }
-            setBody(
-                FormDataContent(
-                    Parameters.build {
-                      append("username", username)
-                      append("password", password)
-                      append("location", "/artists")
-                    }
-                )
-            )
+      val response = client.request {
+        method = HttpMethod.Post
+        url(requestUrl)
+        headers {
+          this[HttpHeaders.UserAgent] = cfContext.userAgent
+          this[HttpHeaders.Accept] = "text/html,application/xhtml+xml"
+          this[HttpHeaders.AcceptLanguage] = "en-US,en;q=0.9"
+          if (cfContext.cookieHeader.isNotBlank()) {
+            this[HttpHeaders.Cookie] = cfContext.cookieHeader
           }
+        }
+        setBody(
+            FormDataContent(
+                Parameters.build {
+                  append("username", username)
+                  append("password", password)
+                  append("location", "/artists")
+                }
+            )
+        )
+      }
       val finalRequestUrl = response.call.request.url
       val setCookieHeaders = response.headers.getAll(HttpHeaders.SetCookie).orEmpty()
       cfSessionStore.mergeSetCookieHeaders(siteOrigin, setCookieHeaders)
@@ -164,6 +163,15 @@ class PawchiveHttpGateway(
     requestText(HttpMethod.Delete, path, label, authenticated) {}
   }
 
+  suspend fun resolvePostCreator(service: String, postId: String): String? {
+    require(service.matches(Regex("[a-z]+")) && postId.matches(Regex("[0-9]+")))
+    val path = requestText(HttpMethod.Head, "/$service/post/$postId", "解析帖子链接", false) {}
+    return Regex("/$service/user/([a-zA-Z0-9_-]+)/post/$postId/?")
+        .matchEntire(path)
+        ?.groupValues
+        ?.get(1)
+  }
+
   private suspend fun requestText(
       method: HttpMethod,
       path: String,
@@ -186,23 +194,22 @@ class PawchiveHttpGateway(
           } else {
             null
           }
-      val response =
-          client.request {
-            this.method = method
-            url(requestUrl)
-            headers {
-              cfContext?.let { this[HttpHeaders.UserAgent] = it.userAgent }
-              this[HttpHeaders.Accept] = "text/html,application/xhtml+xml"
-              this[HttpHeaders.AcceptLanguage] = "en-US,en;q=0.9"
-              val cookies =
-                  combineCookieHeaders(
-                      cfContext?.cookieHeader.orEmpty(),
-                      if (authenticated && cfContext != null) sessionStore.cookieHeader() else "",
-                  )
-              if (cookies.isNotBlank()) this[HttpHeaders.Cookie] = cookies
-            }
-            block()
-          }
+      val response = client.request {
+        this.method = method
+        url(requestUrl)
+        headers {
+          cfContext?.let { this[HttpHeaders.UserAgent] = it.userAgent }
+          this[HttpHeaders.Accept] = "text/html,application/xhtml+xml"
+          this[HttpHeaders.AcceptLanguage] = "en-US,en;q=0.9"
+          val cookies =
+              combineCookieHeaders(
+                  cfContext?.cookieHeader.orEmpty(),
+                  if (authenticated && cfContext != null) sessionStore.cookieHeader() else "",
+              )
+          if (cookies.isNotBlank()) this[HttpHeaders.Cookie] = cookies
+        }
+        block()
+      }
       val finalRequestUrl = response.call.request.url
       if (!visitedUrls.add(finalRequestUrl.toString())) {
         discardBody(response)
@@ -264,6 +271,8 @@ class PawchiveHttpGateway(
         throw redirectFailure(label, response.status, "拒绝非 canonical 重定向")
       }
       discardBody(response)
+      // HEAD resolves the short link without fetching the destination page.
+      if (method == HttpMethod.Head) return target.encodedPath
       directRedirectUrl = target
     }
   }
@@ -273,15 +282,14 @@ class PawchiveHttpGateway(
   private suspend fun adoptCanonicalOrigin(
       expectedOrigin: String,
       redirectedOrigin: String,
-  ): String =
-      endpointMutex.withLock {
-        val current = settings.baseUrl()
-        if (current != expectedOrigin) return@withLock current
-        val updated = settings.updateBaseUrlFromRedirect(expectedOrigin, redirectedOrigin)
-        if (!updated) return@withLock settings.baseUrl()
-        gatewayLog.i { "Pawchive canonical endpoint 已更新(host=${Url(redirectedOrigin).host})" }
-        redirectedOrigin
-      }
+  ): String = endpointMutex.withLock {
+    val current = settings.baseUrl()
+    if (current != expectedOrigin) return@withLock current
+    val updated = settings.updateBaseUrlFromRedirect(expectedOrigin, redirectedOrigin)
+    if (!updated) return@withLock settings.baseUrl()
+    gatewayLog.i { "Pawchive canonical endpoint 已更新(host=${Url(redirectedOrigin).host})" }
+    redirectedOrigin
+  }
 
   private fun requireSuccess(response: HttpResponse, label: String, body: String): String {
     if (response.status == HttpStatusCode.Unauthorized) {

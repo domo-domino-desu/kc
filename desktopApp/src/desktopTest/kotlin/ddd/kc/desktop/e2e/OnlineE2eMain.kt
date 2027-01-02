@@ -1,10 +1,14 @@
 package ddd.kc.desktop.e2e
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import ddd.kc.desktop.runDesktopApplication
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -13,8 +17,16 @@ import kotlinx.coroutines.withContext
 fun main() {
   var completed = false
   var passed = false
-  runDesktopApplication { content, close ->
-    content()
+  val links = MutableSharedFlow<String>(extraBufferCapacity = 1)
+  val browser = mutableListOf<String>()
+  val handler =
+      object : UriHandler {
+        override fun openUri(uri: String) {
+          browser.add(uri)
+        }
+      }
+  runDesktopApplication(links) { content, close ->
+    CompositionLocalProvider(LocalUriHandler provides handler) { content() }
     val adapter = rememberTaoSceneAdapter()
     LaunchedEffect(adapter) {
       // Finalization must stay on Tao's dispatcher too: returning to an occluded scene's
@@ -23,7 +35,7 @@ fun main() {
         val ui = TaoUiDriver(adapter)
         val suite = TaoOnlineSuite(ui)
         try {
-          passed = suite.run(onlineScenarios(ui))
+          passed = suite.run(onlineScenarios(ui, links, browser))
           completed = true
         } catch (error: CancellationException) {
           throw error

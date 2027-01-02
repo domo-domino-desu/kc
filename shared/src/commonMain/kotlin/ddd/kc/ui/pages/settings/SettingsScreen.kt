@@ -79,24 +79,24 @@ private enum class PendingExitAction {
 }
 
 private enum class PawchiveBaseUrlOption {
-  St,
   Pw,
+  St,
   Custom,
 }
 
 private val PawchiveBaseUrlOption.fixedBaseUrl: String?
   get() =
       when (this) {
-        PawchiveBaseUrlOption.St -> "https://pawchive.st"
-        PawchiveBaseUrlOption.Pw -> AppSettings.PAWCHIVE_ALT_BASE_URL
+        PawchiveBaseUrlOption.St -> AppSettings.PAWCHIVE_ALT_BASE_URL
+        PawchiveBaseUrlOption.Pw -> AppSettings.PAWCHIVE_DEFAULT_BASE_URL
         PawchiveBaseUrlOption.Custom -> null
       }
 
 private fun pawchiveBaseUrlOptionFor(baseUrl: String): PawchiveBaseUrlOption {
   val normalized = baseUrl.trim().trimEnd('/')
   return when (normalized) {
-    "https://pawchive.st" -> PawchiveBaseUrlOption.St
-    AppSettings.PAWCHIVE_ALT_BASE_URL -> PawchiveBaseUrlOption.Pw
+    AppSettings.PAWCHIVE_ALT_BASE_URL -> PawchiveBaseUrlOption.St
+    AppSettings.PAWCHIVE_DEFAULT_BASE_URL -> PawchiveBaseUrlOption.Pw
     else -> PawchiveBaseUrlOption.Custom
   }
 }

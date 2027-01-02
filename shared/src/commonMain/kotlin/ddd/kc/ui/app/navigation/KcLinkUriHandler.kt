@@ -23,7 +23,7 @@ class KcLinkUriHandler(
 }
 
 internal fun parseKcRouteTarget(url: String, navigationWindows: NavigationWindowStore): AppScreen? {
-  val route = parseKcRoute(url) ?: return null
+  val route = parseKcRoute(url) ?: return parseSourceLink(url)?.let { LinkRouteScreen(url) }
   return when (route) {
     is KcRoute.PostRoute -> {
       val post =

@@ -38,6 +38,7 @@ fun RootNavigator(externalKcLinkEvents: Flow<String> = emptyFlow()) {
       }
     }
     CompositionLocalProvider(
+        LocalExternalUriHandler provides defaultUriHandler,
         LocalUriHandler provides kcLinkUriHandler,
         LocalNavigationWindowStore provides navigationWindows,
         LocalKcTabNavigationController provides tabNavigation,

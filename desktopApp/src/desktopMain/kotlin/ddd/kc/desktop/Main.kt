@@ -25,6 +25,8 @@ private const val coilDiskCacheMaxBytes = 1024L * 1024L * 1024L
 fun main() = runDesktopApplication()
 
 internal fun runDesktopApplication(
+    externalKcLinkEvents: kotlinx.coroutines.flow.Flow<String> =
+        kotlinx.coroutines.flow.emptyFlow(),
     decorateContent: @Composable (content: @Composable () -> Unit, close: (Int) -> Unit) -> Unit =
         { content, _ ->
           content()
@@ -63,7 +65,7 @@ internal fun runDesktopApplication(
               }
               .build()
         }
-        decorateContent({ KcAppContent(settingsState = settingsState) }) {
+        decorateContent({ KcAppContent(settingsState, externalKcLinkEvents) }) {
           stopAppKoin()
           kotlin.system.exitProcess(it)
         }

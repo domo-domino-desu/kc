@@ -1,8 +1,50 @@
 package ddd.kc.desktop.e2e
 
 /** One scenario per primary navigation, then complete artist/post page-family workflows. */
-internal fun onlineScenarios(ui: TaoUiDriver): LinkedHashMap<String, suspend () -> Unit> =
+internal fun onlineScenarios(
+    ui: TaoUiDriver,
+    links: kotlinx.coroutines.flow.MutableSharedFlow<String>,
+    browser: List<String>,
+): LinkedHashMap<String, suspend () -> Unit> =
     linkedMapOf<String, suspend () -> Unit>(
+            "source-links" to
+                {
+                  ui.until("link-listener") { links.subscriptionCount.value > 0 }
+                  val before = browser.size
+                  for ((url, title) in
+                      listOf(
+                          "https://anna-anon.fanbox.cc/" to "Anna Anon",
+                          "https://www.patreon.com/posts/175968439" to "Sensei",
+                      )) {
+                    check(links.tryEmit(url))
+                    ui.get("detail-pager")
+                    ui.until("link-detail-title") { ui.hasText(title) }
+                    ui.back()
+                    ui.get("nav-works")
+                  }
+                  for ((index, url) in
+                      listOf(
+                              "https://www.patreon.com/kc-e2e-missing-9999999999999",
+                              "https://anna-anon.fanbox.cc/posts/9999999999999?ref=kc#original",
+                          )
+                          .withIndex()) {
+                    check(links.tryEmit(url))
+                    ui.until("link-not-imported") {
+                      ui.hasText(
+                          "No match found. This creator or post may not have been imported into Pawchive yet.",
+                          "未找到匹配的作者或帖子，可能尚未导入 Pawchive。",
+                      )
+                    }
+                    check(ui.hasLabel(url))
+                    check(browser.size == before + index)
+                    if (index == 0) ui.clickLabel(url) else ui.click("link-browser")
+                    ui.until("link-browser-handoff") {
+                      browser.size == before + index + 1 && browser.last() == url
+                    }
+                    ui.back()
+                    ui.get("nav-works")
+                  }
+                },
             "nav-creators" to
                 {
                   ui.click("nav-creators")

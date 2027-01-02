@@ -15,6 +15,11 @@ interface CreatorDao {
 
   @Query("SELECT * FROM kc_creator") suspend fun listAll(): List<CreatorEntity>
 
+  @Query(
+      "SELECT * FROM kc_creator WHERE service = :service AND publicId = :handle COLLATE NOCASE LIMIT 2"
+  )
+  suspend fun byHandle(service: String, handle: String): List<CreatorEntity>
+
   @Query("SELECT * FROM kc_creator_sync WHERE syncKey = :key LIMIT 1")
   suspend fun findSync(key: String): CreatorSyncEntity?
 

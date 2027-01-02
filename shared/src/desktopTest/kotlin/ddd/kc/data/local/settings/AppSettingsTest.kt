@@ -142,22 +142,22 @@ class AppSettingsTest {
     assertEquals(
         true,
         settings.updateBaseUrlFromRedirect(
-            expectedBaseUrl = "https://pawchive.st",
-            redirectedBaseUrl = "https://pawchive.pw/",
+            expectedBaseUrl = "https://pawchive.pw",
+            redirectedBaseUrl = "https://pawchive.st/",
         ),
     )
-    assertEquals("https://pawchive.pw", settings.baseUrl())
+    assertEquals("https://pawchive.st", settings.baseUrl())
     assertEquals(
         false,
         settings.updateBaseUrlFromRedirect(
-            expectedBaseUrl = "https://pawchive.st",
+            expectedBaseUrl = "https://pawchive.pw",
             redirectedBaseUrl = "https://late.example",
         ),
     )
 
     val reloaded = AppSettings(dataStore, TestSecretStore())
     reloaded.init()
-    assertEquals("https://pawchive.pw", reloaded.baseUrl())
+    assertEquals("https://pawchive.st", reloaded.baseUrl())
   }
 
   private fun tempSettings(): AppSettings {

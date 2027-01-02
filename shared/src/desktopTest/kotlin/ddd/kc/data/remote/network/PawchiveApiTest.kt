@@ -252,12 +252,12 @@ class PawchiveApiTest {
   @Test
   fun usesConfiguredBaseUrl() = runBlocking {
     val settings = settings()
-    settings.save(settings.snapshot().copy(pawchiveBaseUrl = "https://pawchive.pw/"))
+    settings.save(settings.snapshot().copy(pawchiveBaseUrl = "https://pawchive.st/"))
     val (api, requests) = client(settings) { HttpStatusCode.OK to creatorsJson }
 
     api.fetchCreatorsBody()
 
-    assertEquals("pawchive.pw", requests.single().url.host)
+    assertEquals("pawchive.st", requests.single().url.host)
     assertEquals("https", requests.single().url.protocol.name)
   }
 
@@ -268,14 +268,14 @@ class PawchiveApiTest {
     val requests = mutableListOf<HttpRequestData>()
     val engine = MockEngine { request ->
       requests += request
-      if (request.url.host == "pawchive.st") {
+      if (request.url.host == "pawchive.pw") {
         respond(
             content = "",
             status = HttpStatusCode.MovedPermanently,
             headers =
                 headersOf(
                     HttpHeaders.Location,
-                    "https://pawchive.pw/account/login",
+                    "https://pawchive.st/account/login",
                 ),
         )
       } else {
@@ -306,8 +306,8 @@ class PawchiveApiTest {
     api.login("alice+test", "p&a ss")
 
     assertEquals("issued-session", sessionStore.getSession())
-    assertEquals("https://pawchive.pw", settings.baseUrl())
-    assertEquals(listOf("pawchive.st", "pawchive.pw"), requests.map { it.url.host })
+    assertEquals("https://pawchive.st", settings.baseUrl())
+    assertEquals(listOf("pawchive.pw", "pawchive.st"), requests.map { it.url.host })
     assertTrue(requests.all { it.method == HttpMethod.Post })
     requests.forEach { request ->
       val form = (request.body as FormDataContent).formData
@@ -356,36 +356,6 @@ class PawchiveApiTest {
         client(
             settings = settings,
             headersFor = { request ->
-              if (request.url.host == "pawchive.st") {
-                headersOf(
-                    HttpHeaders.Location,
-                    "https://pawchive.pw${request.url.encodedPathAndQuery}",
-                )
-              } else {
-                headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
-              }
-            },
-        ) { request ->
-          if (request.url.host == "pawchive.st") HttpStatusCode.MovedPermanently to ""
-          else HttpStatusCode.OK to postsJson
-        }
-
-    api.fetchRecentPostsBody(offset = 50)
-
-    assertEquals("https://pawchive.pw", settings.baseUrl())
-    assertEquals("https://img.pawchive.pw", settings.cdnUrl())
-    assertEquals(listOf("pawchive.st", "pawchive.pw"), requests.map { it.url.host })
-    assertTrue(requests.all { it.url.parameters["o"] == "50" })
-  }
-
-  @Test
-  fun canonicalEndpointCanSwitchBackToPreviousDomain() = runBlocking {
-    val settings = settings()
-    settings.save(settings.snapshot().copy(pawchiveBaseUrl = "https://pawchive.pw"))
-    val (api, requests) =
-        client(
-            settings = settings,
-            headersFor = { request ->
               if (request.url.host == "pawchive.pw") {
                 headersOf(
                     HttpHeaders.Location,
@@ -397,13 +367,43 @@ class PawchiveApiTest {
             },
         ) { request ->
           if (request.url.host == "pawchive.pw") HttpStatusCode.MovedPermanently to ""
+          else HttpStatusCode.OK to postsJson
+        }
+
+    api.fetchRecentPostsBody(offset = 50)
+
+    assertEquals("https://pawchive.st", settings.baseUrl())
+    assertEquals("https://img.pawchive.st", settings.cdnUrl())
+    assertEquals(listOf("pawchive.pw", "pawchive.st"), requests.map { it.url.host })
+    assertTrue(requests.all { it.url.parameters["o"] == "50" })
+  }
+
+  @Test
+  fun canonicalEndpointCanSwitchBackToPreviousDomain() = runBlocking {
+    val settings = settings()
+    settings.save(settings.snapshot().copy(pawchiveBaseUrl = "https://pawchive.st"))
+    val (api, requests) =
+        client(
+            settings = settings,
+            headersFor = { request ->
+              if (request.url.host == "pawchive.st") {
+                headersOf(
+                    HttpHeaders.Location,
+                    "https://pawchive.pw${request.url.encodedPathAndQuery}",
+                )
+              } else {
+                headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
+              }
+            },
+        ) { request ->
+          if (request.url.host == "pawchive.st") HttpStatusCode.MovedPermanently to ""
           else HttpStatusCode.OK to creatorsJson
         }
 
     api.fetchCreatorsBody()
 
-    assertEquals("https://pawchive.st", settings.baseUrl())
-    assertEquals(listOf("pawchive.pw", "pawchive.st"), requests.map { it.url.host })
+    assertEquals("https://pawchive.pw", settings.baseUrl())
+    assertEquals(listOf("pawchive.st", "pawchive.pw"), requests.map { it.url.host })
   }
 
   @Test
@@ -414,17 +414,17 @@ class PawchiveApiTest {
           client(
               settings = settings,
               headersFor = { request ->
-                if (request.url.host == "pawchive.st") {
+                if (request.url.host == "pawchive.pw") {
                   headersOf(
                       HttpHeaders.Location,
-                      "https://pawchive.pw${request.url.encodedPathAndQuery}",
+                      "https://pawchive.st${request.url.encodedPathAndQuery}",
                   )
                 } else {
                   headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
                 }
               },
           ) { request ->
-            if (request.url.host == "pawchive.st") HttpStatusCode.PermanentRedirect to ""
+            if (request.url.host == "pawchive.pw") HttpStatusCode.PermanentRedirect to ""
             else HttpStatusCode.OK to "{}"
           }
 
@@ -432,7 +432,7 @@ class PawchiveApiTest {
 
       assertEquals(listOf(method, method), requests.map { it.method })
       assertTrue(requests.all { it.headers[HttpHeaders.Cookie] == "session=test_session" })
-      assertEquals("https://pawchive.pw", settings.baseUrl())
+      assertEquals("https://pawchive.st", settings.baseUrl())
     }
 
     verify(HttpMethod.Post) { it.addFavoriteCreator("patreon", "artist") }
@@ -446,7 +446,7 @@ class PawchiveApiTest {
         client(
             settings = settings,
             headersFor = { request ->
-              if (request.url.host == "pawchive.st") {
+              if (request.url.host == "pawchive.pw") {
                 headersOf(
                     HttpHeaders.Location,
                     "https://archive.example${request.url.encodedPathAndQuery}",
@@ -456,14 +456,14 @@ class PawchiveApiTest {
               }
             },
         ) { request ->
-          if (request.url.host == "pawchive.st") HttpStatusCode.MovedPermanently to ""
+          if (request.url.host == "pawchive.pw") HttpStatusCode.MovedPermanently to ""
           else HttpStatusCode.OK to creatorsJson
         }
 
     api.fetchCreatorsBody()
 
     assertEquals("https://archive.example", settings.baseUrl())
-    assertEquals(listOf("pawchive.st", "archive.example"), requests.map { it.url.host })
+    assertEquals(listOf("pawchive.pw", "archive.example"), requests.map { it.url.host })
   }
 
   @Test
@@ -474,7 +474,7 @@ class PawchiveApiTest {
             settings = settings,
             headersFor = { request ->
               if (request.url.encodedPath == "/api/v1/creators") {
-                headersOf(HttpHeaders.Location, "https://pawchive.st/maintenance")
+                headersOf(HttpHeaders.Location, "https://pawchive.pw/maintenance")
               } else {
                 headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString())
               }
@@ -496,14 +496,14 @@ class PawchiveApiTest {
     val requests = java.util.Collections.synchronizedList(mutableListOf<HttpRequestData>())
     val engine = MockEngine { request ->
       requests += request
-      if (request.url.host == "pawchive.st") {
+      if (request.url.host == "pawchive.pw") {
         respond(
             content = "",
             status = HttpStatusCode.MovedPermanently,
             headers =
                 headersOf(
                     HttpHeaders.Location,
-                    "https://pawchive.pw${request.url.encodedPathAndQuery}",
+                    "https://pawchive.st${request.url.encodedPathAndQuery}",
                 ),
         )
       } else {
@@ -516,8 +516,8 @@ class PawchiveApiTest {
 
     coroutineScope { List(8) { async { api.fetchCreatorsBody() } }.awaitAll() }
 
-    assertEquals("https://pawchive.pw", settings.baseUrl())
-    assertEquals(8, requests.count { it.url.host == "pawchive.pw" })
+    assertEquals("https://pawchive.st", settings.baseUrl())
+    assertEquals(8, requests.count { it.url.host == "pawchive.st" })
   }
 
   @Test
@@ -528,7 +528,7 @@ class PawchiveApiTest {
     val requests = java.util.Collections.synchronizedList(mutableListOf<HttpRequestData>())
     val engine = MockEngine { request ->
       requests += request
-      if (request.url.host == "pawchive.st") {
+      if (request.url.host == "pawchive.pw") {
         oldRequestStarted.complete(Unit)
         releaseOldResponse.await()
         respond(
@@ -537,7 +537,7 @@ class PawchiveApiTest {
             headers =
                 headersOf(
                     HttpHeaders.Location,
-                    "https://pawchive.pw${request.url.encodedPathAndQuery}",
+                    "https://pawchive.st${request.url.encodedPathAndQuery}",
                 ),
         )
       } else {
@@ -558,7 +558,7 @@ class PawchiveApiTest {
     request.await()
 
     assertEquals("https://custom.example", settings.baseUrl())
-    assertEquals(listOf("pawchive.st", "custom.example"), requests.map { it.url.host })
+    assertEquals(listOf("pawchive.pw", "custom.example"), requests.map { it.url.host })
   }
 
   private fun gateway(
@@ -603,7 +603,7 @@ class PawchiveApiTest {
             settings = limitSettings,
             headersFor = { request ->
               val next =
-                  if (request.url.host == "pawchive.st") 1
+                  if (request.url.host == "pawchive.pw") 1
                   else request.url.host.removePrefix("hop").substringBefore('.').toInt() + 1
               headersOf(
                   HttpHeaders.Location,
@@ -837,5 +837,21 @@ class PawchiveApiTest {
         """[{"id":"artist","name":"Artist One","service":"patreon","indexed":"2026-06-01T00:00:00","updated":"2026-06-01T00:00:00","favorited":5}]"""
     const val favoritePostsJson =
         """[{"id":"post1","artist_id":"artist","user":"artist","service":"patreon","title":"Favorite Post"}]"""
+  }
+
+  @Test
+  fun shortPostUsesHeadAndChecksDestination() = runBlocking {
+    val engine = MockEngine { request ->
+      assertEquals(HttpMethod.Head, request.method)
+      respond("", HttpStatusCode.Found, headersOf(HttpHeaders.Location, "/fanbox/user/42/post/123"))
+    }
+    val http = HttpClient(engine) { followRedirects = false }
+    try {
+      val gateway = gateway(http, settings(), KcSessionStore(TestSecretStore()))
+      assertEquals("42", gateway.resolvePostCreator("fanbox", "123"))
+      assertEquals(null, gateway.resolvePostCreator("fanbox", "456"))
+    } finally {
+      http.close()
+    }
   }
 }
