@@ -22,11 +22,39 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 
 class CachedImageHttpClientChallengeTest {
+  @Test
+  fun progressUsesResponseLengthOnlyWhenAvailable() = runTest {
+    val tracker = ImageProgressTracker()
+    val engine = MockEngine { request ->
+      val headers =
+          if (request.url.encodedPath.endsWith("/a")) headersOf(HttpHeaders.ContentLength, "3")
+          else headersOf()
+      respond(byteArrayOf(1, 2, 3), headers = headers)
+    }
+    val client =
+        createCachedImageHttpClient(
+            engine,
+            tracker,
+            settings(),
+            PawchiveCfSessionStore(TestSecretStore(), Json),
+            PawchiveChallengeResolver { true },
+        )
+    client.use {
+      it.get(MEDIA_URL).bodyAsBytes()
+      assertEquals(1f, tracker.observe(MEDIA_URL).first()?.progressFraction)
+      it.get("$MEDIA_URL/b").bodyAsBytes()
+      val unknown = requireNotNull(tracker.observe("$MEDIA_URL/b").first())
+      assertEquals(3L, unknown.bytesRead)
+      assertNull(unknown.progressFraction)
+    }
+  }
+
   @Test
   fun trustedMediaReceivesCfContextWhileExternalMediaDoesNot() = runTest {
     val requests = mutableListOf<HttpRequestData>()

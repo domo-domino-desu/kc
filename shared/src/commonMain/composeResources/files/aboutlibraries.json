@@ -47,10 +47,10 @@
     },
     {
       "uniqueId": "androidx.annotation:annotation",
-      "artifactVersion": "1.10.0",
+      "artifactVersion": "1.11.0",
       "name": "Annotation",
       "description": "Provides source annotations for tooling and readability.",
-      "website": "https://developer.android.com/jetpack/androidx/releases/annotation#1.10.0",
+      "website": "https://developer.android.com/jetpack/androidx/releases/annotation#1.11.0",
       "developers": [{ "name": "The Android Open Source Project" }],
       "organization": { "name": "The Android Open Source Project" },
       "scm": {
@@ -1684,6 +1684,36 @@
       "funding": []
     },
     {
+      "uniqueId": "com.github.hypfvieh:dbus-java-core",
+      "artifactVersion": "5.2.2",
+      "name": "dbus-java-core",
+      "description": "Improved version of the DBus-Java library provided by freedesktop.org (https://dbus.freedesktop.org/doc/dbus-java/).",
+      "website": "https://github.com/hypfvieh/dbus-java/dbus-java-core",
+      "developers": [{ "name": "David M." }],
+      "scm": {
+        "connection": "scm:git:https://github.com/hypfvieh/dbus-java.git/dbus-java-core",
+        "developerConnection": "scm:git:https://github.com/hypfvieh/dbus-java.git/dbus-java-core",
+        "url": "https://github.com/hypfvieh/dbus-java.git/dbus-java-core"
+      },
+      "licenses": ["MIT"],
+      "funding": []
+    },
+    {
+      "uniqueId": "com.github.hypfvieh:dbus-java-transport-native-unixsocket",
+      "artifactVersion": "5.2.2",
+      "name": "dbus-java-transport-native-unixsocket",
+      "description": "dbus-java transport providing unixsocket support when using Java 16+.",
+      "website": "https://github.com/hypfvieh/dbus-java/dbus-java-transport-native-unixsocket",
+      "developers": [{ "name": "David M." }],
+      "scm": {
+        "connection": "scm:git:https://github.com/hypfvieh/dbus-java.git/dbus-java-transport-native-unixsocket",
+        "developerConnection": "scm:git:https://github.com/hypfvieh/dbus-java.git/dbus-java-transport-native-unixsocket",
+        "url": "https://github.com/hypfvieh/dbus-java.git/dbus-java-transport-native-unixsocket"
+      },
+      "licenses": ["MIT"],
+      "funding": []
+    },
+    {
       "uniqueId": "com.github.oshi:oshi-common",
       "artifactVersion": "7.0.1",
       "name": "oshi-common",
@@ -2220,7 +2250,22 @@
     },
     {
       "uniqueId": "io.github.vinceglb:filekit-core",
-      "artifactVersion": "0.14.2",
+      "artifactVersion": "0.17.1",
+      "name": "FileKit",
+      "description": "Files, Media, Folder Picker and File saver library for Kotlin Multiplatform and Compose Multiplatform",
+      "website": "https://github.com/vinceglb/FileKit",
+      "developers": [{ "name": "Vincent Guillebaud" }],
+      "scm": {
+        "connection": "scm:git:git://github.com/vinceglb/FileKit.git",
+        "developerConnection": "scm:git:ssh://git@github.com:vinceglb/FileKit.git",
+        "url": "https://github.com/vinceglb/FileKit"
+      },
+      "licenses": ["MIT"],
+      "funding": []
+    },
+    {
+      "uniqueId": "io.github.vinceglb:filekit-dialogs",
+      "artifactVersion": "0.17.1",
       "name": "FileKit",
       "description": "Files, Media, Folder Picker and File saver library for Kotlin Multiplatform and Compose Multiplatform",
       "website": "https://github.com/vinceglb/FileKit",
@@ -3357,7 +3402,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlin:kotlin-stdlib",
-      "artifactVersion": "2.4.10",
+      "artifactVersion": "2.4.21",
       "name": "Kotlin Stdlib",
       "description": "Kotlin Standard Library",
       "website": "https://kotlinlang.org/",
@@ -3579,7 +3624,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-io-bytestring",
-      "artifactVersion": "0.9.1",
+      "artifactVersion": "0.9.3",
       "name": "kotlinx-io-bytestring",
       "description": "IO support for Kotlin",
       "website": "https://github.com/Kotlin/kotlinx-io",
@@ -3595,7 +3640,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-io-core",
-      "artifactVersion": "0.9.1",
+      "artifactVersion": "0.9.3",
       "name": "kotlinx-io-core",
       "description": "IO support for Kotlin",
       "website": "https://github.com/Kotlin/kotlinx-io",
@@ -3627,7 +3672,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
-      "artifactVersion": "1.11.0",
+      "artifactVersion": "1.13.0",
       "name": "kotlinx-serialization-bom",
       "description": "Kotlin multiplatform serialization runtime library",
       "website": "https://github.com/Kotlin/kotlinx.serialization",
@@ -3643,7 +3688,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-serialization-core",
-      "artifactVersion": "1.11.0",
+      "artifactVersion": "1.13.0",
       "name": "kotlinx-serialization-core",
       "description": "Kotlin multiplatform serialization runtime library",
       "website": "https://github.com/Kotlin/kotlinx.serialization",
@@ -3659,7 +3704,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-serialization-json",
-      "artifactVersion": "1.11.0",
+      "artifactVersion": "1.13.0",
       "name": "kotlinx-serialization-json",
       "description": "Kotlin multiplatform serialization runtime library",
       "website": "https://github.com/Kotlin/kotlinx.serialization",
@@ -3675,7 +3720,7 @@
     },
     {
       "uniqueId": "org.jetbrains.kotlinx:kotlinx-serialization-json-io",
-      "artifactVersion": "1.11.0",
+      "artifactVersion": "1.13.0",
       "name": "kotlinx-serialization-json-io",
       "description": "Kotlin multiplatform serialization runtime library",
       "website": "https://github.com/Kotlin/kotlinx.serialization",

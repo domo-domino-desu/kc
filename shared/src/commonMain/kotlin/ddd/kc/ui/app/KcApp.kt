@@ -6,6 +6,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import ddd.kc.data.local.settings.AppSettings
@@ -64,6 +66,10 @@ fun KcAppContent(
           },
       overlay = { PawchiveChallengeOverlayHost(Modifier.fillMaxSize()) },
   ) {
-    RootNavigator(externalKcLinkEvents = externalKcLinkEvents)
+    val windowScope = rememberCoroutineScope()
+    val downloads = remember(windowScope) { AttachmentDownloads(windowScope) }
+    CompositionLocalProvider(LocalAttachmentDownloads provides downloads) {
+      RootNavigator(externalKcLinkEvents = externalKcLinkEvents)
+    }
   }
 }

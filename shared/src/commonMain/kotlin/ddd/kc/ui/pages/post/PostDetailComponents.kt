@@ -60,10 +60,10 @@ import ddd.kc.generated.symbols.icons.materialsymbols.icons.ScheduleW400Outlined
 import ddd.kc.ui.components.PlatformVideoPlayer
 import ddd.kc.ui.components.paging.TranslationBlockState
 import ddd.kc.ui.components.paging.TranslationStatus
+import ddd.kc.ui.components.rememberImageDisplayProgress
 import ddd.kc.utils.collapseConsecutiveBlankLines
 import ddd.ui.components.media.ImageLoadLifecycleState
 import ddd.ui.components.media.TopLinearImageLoadingProgress
-import ddd.ui.components.media.rememberImageLoadProgressState
 import ddd.ui.foundation.display.SkeletonBlock
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.attachment_expired
@@ -499,7 +499,7 @@ internal fun PostAttachmentImage(
   val url = if (imageState.showFullImage) fullUrl ?: thumbnailUrl else thumbnailUrl ?: fullUrl
   if (url.isNullOrBlank()) return
   val progressState =
-      rememberImageLoadProgressState(
+      rememberImageDisplayProgress(
           progressKey = if (url == fullUrl) fullUrl else null,
           lifecycleState = imageState.loadLifecycleState,
       )

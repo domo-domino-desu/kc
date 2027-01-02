@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,12 +31,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -59,6 +62,7 @@ import ddd.kc.ui.components.rememberQuery
 import ddd.kc.ui.pages.tagposts.TagPostsScreen
 import ddd.ui.app.feedback.ErrorToastEffect
 import ddd.ui.foundation.display.SkeletonBlock
+import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.filter_tags_hint
 import kc.shared.generated.resources.tags
@@ -125,7 +129,7 @@ fun TagsContent(
   val repository = koinInject<TagRepository>()
   val query = rememberQuery { forceRefresh -> repository.observeTags(forceRefresh) }
   val state = query.state
-  var filter by remember { mutableStateOf("") }
+  var filter by rememberSaveable { mutableStateOf("") }
   val tags = state.data.orEmpty()
   val listState =
       rememberLazyListState(
@@ -236,9 +240,19 @@ fun TagsContent(
           tagRowsCache[layoutCacheKey] = tagRows
         }
 
+        // Keep short skeleton lists from clamping the restored row and pixel offset.
+        val showingSkeleton =
+            (state.isLoading && filteredTags.isEmpty()) ||
+                (filteredTags.isNotEmpty() && tagRows.isEmpty())
         LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
+            state = if (showingSkeleton) remember { LazyListState() } else listState,
+            modifier =
+                Modifier.fillMaxSize().testTag("tags-list").semantics {
+                  uiTestState =
+                      if (showingSkeleton) "loading"
+                      else
+                          "index=${listState.firstVisibleItemIndex};offset=${listState.firstVisibleItemScrollOffset};scrolling=${listState.isScrollInProgress}"
+                },
             contentPadding = PaddingValues(horizontal = TagListHorizontalPadding, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
@@ -367,16 +381,15 @@ private suspend fun measureTagWidths(
     textMeasurer: TextMeasurer,
     textStyle: TextStyle,
     chipWidthCache: MutableMap<String, Int>,
-): List<MeasuredTag> =
-    tags.mapIndexed { index, tag ->
-      if (index > 0 && index % 512 == 0) yield()
-      val chipWidthPx =
-          chipWidthCache.getOrPut(tag.label) {
-            textMeasurer.measure(AnnotatedString(tag.label), style = textStyle).size.width +
-                chipHorizontalPaddingPx
-          }
-      MeasuredTag(tag, chipWidthPx)
-    }
+): List<MeasuredTag> = tags.mapIndexed { index, tag ->
+  if (index > 0 && index % 512 == 0) yield()
+  val chipWidthPx =
+      chipWidthCache.getOrPut(tag.label) {
+        textMeasurer.measure(AnnotatedString(tag.label), style = textStyle).size.width +
+            chipHorizontalPaddingPx
+      }
+  MeasuredTag(tag, chipWidthPx)
+}
 
 private fun buildTagRows(
     measuredTags: List<MeasuredTag>,

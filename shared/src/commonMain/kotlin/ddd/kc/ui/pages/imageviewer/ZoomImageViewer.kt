@@ -42,10 +42,10 @@ import ddd.kc.generated.symbols.icons.materialsymbols.Icons
 import ddd.kc.generated.symbols.icons.materialsymbols.icons.CloseW400Outlined
 import ddd.kc.ui.app.navigation.ImageViewerItem
 import ddd.kc.ui.components.NetworkImage
+import ddd.kc.ui.components.rememberImageDisplayProgress
 import ddd.kc.utils.logging.KcLog
 import ddd.ui.components.media.CenterCircularWavyImageLoadingProgress
 import ddd.ui.components.media.ImageLoadLifecycleState
-import ddd.ui.components.media.rememberImageLoadProgressState
 import ddd.ui.foundation.semantics.uiTestState
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.close
@@ -175,7 +175,7 @@ private fun ZoomImagePage(
       }
   var failureKind by remember(fullUrl) { mutableStateOf("") }
   val progressState =
-      rememberImageLoadProgressState(progressKey = fullUrl, lifecycleState = loadLifecycleState)
+      rememberImageDisplayProgress(progressKey = fullUrl, lifecycleState = loadLifecycleState)
   val zoomState = rememberCoilZoomState()
 
   LaunchedEffect(zoomState) { zoomState.zoomable.setThreeStepScale(false) }

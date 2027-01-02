@@ -96,11 +96,14 @@ internal fun onlineScenarios(
                   ui.pagination()
                   postRoundtrip(ui)
                   ui.clickLabel("Tags", "标签")
+                  ui.get("tag-card")
+                  val tagAnchor = ui.scroll("tags-list")
                   ui.click("tag-card")
                   ui.get("post-card")
                   ui.pagination()
                   postRoundtrip(ui)
                   ui.back()
+                  ui.until("tags-list-restored") { ui.state("tags-list") == tagAnchor }
                 },
             "nav-dm" to
                 {

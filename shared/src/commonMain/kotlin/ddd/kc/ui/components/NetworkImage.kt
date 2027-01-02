@@ -59,7 +59,7 @@ fun NetworkImage(
   LaunchedEffect(loadLifecycleState) { onLoadStateChanged?.invoke(loadLifecycleState) }
   val progressState =
       if (showTopLinearLoadingProgress) {
-        rememberImageLoadProgressState(
+        rememberImageDisplayProgress(
             progressKey = progressTrackingKey ?: url,
             lifecycleState = loadLifecycleState,
         )
@@ -128,3 +128,15 @@ fun NetworkImage(
     }
   }
 }
+
+@Composable
+internal fun rememberImageDisplayProgress(
+    progressKey: String?,
+    lifecycleState: ImageLoadLifecycleState,
+): ImageLoadProgressState = rememberImageLoadProgressState(progressKey, lifecycleState).forDisplay()
+
+// Receiving the last byte can precede Coil's success callback by a full decode.
+internal fun ImageLoadProgressState.forDisplay(): ImageLoadProgressState =
+    if (this is ImageLoadProgressState.LoadingKnown && progress >= 1f)
+        ImageLoadProgressState.LoadingUnknown
+    else this

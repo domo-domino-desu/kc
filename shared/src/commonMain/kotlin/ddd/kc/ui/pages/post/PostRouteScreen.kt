@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,6 +45,7 @@ import ddd.kc.data.model.isTemporary
 import ddd.kc.data.model.key
 import ddd.kc.data.model.thumbnailUrl
 import ddd.kc.ui.app.LocalAppSettings
+import ddd.kc.ui.app.LocalAttachmentDownloads
 import ddd.kc.ui.app.navigation.AppScreen
 import ddd.kc.ui.app.navigation.LocalNavigationWindowStore
 import ddd.kc.ui.app.navigation.nextRouteInstanceKey
@@ -201,7 +201,7 @@ private constructor(
           }
         }
       }
-      val downloadingUrls = remember { mutableStateMapOf<String, Boolean>() }
+      val downloads = LocalAttachmentDownloads.current
       // Tracks each page's LazyListState for scroll-to-top
       val pageListStates = remember { mutableStateOf<Map<Int, LazyListState>>(emptyMap()) }
 
@@ -299,7 +299,7 @@ private constructor(
               }
             },
             isAttachmentDownloading = { file ->
-              downloadingUrls["${post.key}:${file.path}:${file.name}"] == true
+              downloads.isDownloading("${post.key}:${file.path}:${file.name}")
             },
             onRefreshVideoUrl = { file ->
               val fresh = screenModel.freshMediaPost(post, forceRefresh = file.isTemporary())
@@ -316,9 +316,7 @@ private constructor(
                   }
                   val savePath = downloadSavePath.trim()
                   val downloadKey = "${post.key}:${file.path}:${file.name}"
-                  if (downloadingUrls[downloadKey] == true) return@download
-                  scope.launch {
-                    downloadingUrls[downloadKey] = true
+                  downloads.start(downloadKey) {
                     try {
                       val downloadTarget = buildPostDownloadTarget(appSettings, post, file)
                       when (
@@ -352,8 +350,6 @@ private constructor(
                                   ?: "I/O"
                           )
                       )
-                    } finally {
-                      downloadingUrls.remove(downloadKey)
                     }
                   }
                 },
