@@ -5,6 +5,7 @@ import ddd.kc.data.local.settings.AppSettings
 import ddd.kc.data.remote.network.challenge.PawchiveCfSession
 import ddd.kc.data.remote.network.challenge.PawchiveCfSessionStore
 import ddd.kc.data.remote.network.challenge.PawchiveChallengeResolver
+import ddd.kc.data.remote.network.challenge.PawchiveOriginPolicy
 import ddd.kc.fake.TestSecretStore
 import ddd.platform.media.ImageProgressTracker
 import io.ktor.client.engine.mock.MockEngine
@@ -37,13 +38,13 @@ class CachedImageHttpClientChallengeTest {
     store.save(SITE, PawchiveCfSession("cf_clearance=token", "Browser/1"))
     val client = client(engine, store)
 
-    client.get("https://img.pawchive.st/data/a").bodyAsBytes()
+    client.get(MEDIA_URL).bodyAsBytes()
     client.get("https://external.example/data/a").bodyAsBytes()
 
     assertEquals("cf_clearance=token", requests[0].headers[HttpHeaders.Cookie])
     assertEquals("Browser/1", requests[0].headers[HttpHeaders.UserAgent])
     assertEquals("en-US,en;q=0.9", requests[0].headers[HttpHeaders.AcceptLanguage])
-    assertEquals("https://pawchive.st/", requests[0].headers[HttpHeaders.Referrer])
+    assertEquals("$SITE/", requests[0].headers[HttpHeaders.Referrer])
     assertNull(requests[1].headers[HttpHeaders.Cookie])
     assertNull(requests[1].headers[HttpHeaders.Referrer])
   }
@@ -84,7 +85,7 @@ class CachedImageHttpClientChallengeTest {
 
     assertContentEquals(
         byteArrayOf(1, 2, 3),
-        client.get("https://img.pawchive.st/data/a").bodyAsBytes(),
+        client.get(MEDIA_URL).bodyAsBytes(),
     )
     assertEquals(2, requestCount)
     assertEquals(1, resolutionCount)
@@ -108,6 +109,7 @@ class CachedImageHttpClientChallengeTest {
   }
 
   companion object {
-    private const val SITE = "https://pawchive.st"
+    private const val SITE = AppSettings.PAWCHIVE_DEFAULT_BASE_URL
+    private val MEDIA_URL = requireNotNull(PawchiveOriginPolicy.mediaOrigin(SITE)) + "/data/a"
   }
 }

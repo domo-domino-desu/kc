@@ -25,7 +25,7 @@
 
 - [Helandy/Kemonos](https://github.com/Helandy/Kemonos)
 - OpenAI ChatGPT / Codex
-- Anthropic Claude
+- Google Gemini / Antigravity
 
 ## LICENSE
 
@@ -61,7 +61,7 @@
 
 - [Helandy/Kemonos](https://github.com/Helandy/Kemonos)
 - OpenAI ChatGPT / Codex
-- Anthropic Claude
+- Google Gemini / Antigravity
 
 ## License
 

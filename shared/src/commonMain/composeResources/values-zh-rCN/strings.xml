@@ -159,7 +159,6 @@
   <string name="about_thanks">感谢</string>
   <string name="about_acknowledgements_kemonos">Kemonos</string>
   <string name="about_acknowledgements_kemonos_repo">Helandy/Kemonos</string>
-  <string name="about_acknowledgements_anthropic_claude">Anthropic Claude</string>
   <string name="about_acknowledgements_openai_codex">OpenAI Codex</string>
   <string name="current_account">当前账户</string>
   <string name="settings">设置</string>

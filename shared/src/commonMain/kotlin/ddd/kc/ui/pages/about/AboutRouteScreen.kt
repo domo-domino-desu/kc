@@ -32,7 +32,6 @@ import ddd.kc.utils.logging.KcLog
 import ddd.ui.screens.about.AboutScreen
 import kc.shared.generated.resources.Res
 import kc.shared.generated.resources.about
-import kc.shared.generated.resources.about_acknowledgements_anthropic_claude
 import kc.shared.generated.resources.about_acknowledgements_kemonos
 import kc.shared.generated.resources.about_acknowledgements_kemonos_repo
 import kc.shared.generated.resources.about_acknowledgements_openai_codex
@@ -108,11 +107,6 @@ private fun ThanksSection(onOpenKemonos: () -> Unit) {
           modifier = Modifier.clickable(onClick = onOpenKemonos),
       )
     }
-    Text(
-        text = stringResource(Res.string.about_acknowledgements_anthropic_claude),
-        style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
     Text(
         text = stringResource(Res.string.about_acknowledgements_openai_codex),
         style = MaterialTheme.typography.bodyLarge,
